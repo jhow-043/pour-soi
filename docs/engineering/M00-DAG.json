@@ -1,0 +1,433 @@
+{
+  "version": "1.0",
+  "state": "planned_not_executed",
+  "tasks": [
+    {
+      "id": "M00-T01",
+      "feature": "F00.1",
+      "task": "Preparar repositório público, monorepo e templates básicos. DevOps.",
+      "dependencies": [],
+      "classification": "P0 C2/R2",
+      "acceptance": "Clone limpo; estrutura e ignore revisados.",
+      "status": "partial_reported",
+      "supplements": []
+    },
+    {
+      "id": "M00-T02",
+      "feature": "F00.1",
+      "task": "Versionar ACV, constituição, AGENTS e ADRs iniciais. Docs/Architect.",
+      "dependencies": [
+        "M00-T01"
+      ],
+      "classification": "P0 C2/R2",
+      "acceptance": "Referências válidas; conflito documental registrado.",
+      "status": "partial_documentary",
+      "supplements": [
+        "ACV-007 Anexo B: Templates de matriz, defeito, execução e homologação; validação de referências.",
+        "ACV-008 Anexo A: Incluir ACV-008, governança operacional, templates e validação de referências."
+      ]
+    },
+    {
+      "id": "M00-T03",
+      "feature": "F00.1",
+      "task": "Configurar Projects, Issues, milestones e proteções. DevOps.",
+      "dependencies": [
+        "M00-T01",
+        "M00-T02"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Quadro, templates e regra de integração demonstrados; plano verificado.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T04",
+      "feature": "F00.2",
+      "task": "Fixar runtimes, uv/pnpm, lockfiles e pré-requisitos Linux. DevOps.",
+      "dependencies": [
+        "M00-T01"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Instalação repetível; lockfiles sem deriva.",
+      "status": "planned",
+      "supplements": [
+        "ACV-008 Anexo A: Fixar Ansible e pré-requisitos; roles base, hardening, Docker, firewall, caminhos persistentes; teste em VM descartável, segunda execução idempotente."
+      ]
+    },
+    {
+      "id": "M00-T05",
+      "feature": "F00.2",
+      "task": "Configurar Compose, redes, volumes, Nginx e segredos. DevOps.",
+      "dependencies": [
+        "M00-T04"
+      ],
+      "classification": "P0 C3/R4",
+      "acceptance": "Serviços internos não expostos; segredos fictícios isolados.",
+      "status": "planned",
+      "supplements": [
+        "ACV-008 Anexo A: Fixar Ansible e pré-requisitos; roles base, hardening, Docker, firewall, caminhos persistentes; teste em VM descartável, segunda execução idempotente."
+      ]
+    },
+    {
+      "id": "M00-T06",
+      "feature": "F00.2",
+      "task": "Configurar PostgreSQL, SQLAlchemy, Psycopg e Alembic. Database.",
+      "dependencies": [
+        "M00-T04",
+        "M00-T05"
+      ],
+      "classification": "P0 C2/R4",
+      "acceptance": "Banco real; migration de teste aplica/reverte; persistência comprovada.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T07",
+      "feature": "F00.2",
+      "task": "Scaffold FastAPI, fronteiras, erros e health endpoints. Backend.",
+      "dependencies": [
+        "M00-T02",
+        "M00-T06"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Endpoint real, contrato OpenAPI e erro seguro; sem lógica fictícia.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T08",
+      "feature": "F00.2",
+      "task": "Scaffold Next.js, TS strict, estilos e tokens iniciais. Frontend/UI.",
+      "dependencies": [
+        "M00-T02",
+        "M00-T04"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Build; tokens claro/escuro; separação admin/público.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T09",
+      "feature": "F00.2",
+      "task": "Configurar cliente OpenAPI e fluxo de integração mínimo. Backend/Frontend.",
+      "dependencies": [
+        "M00-T07",
+        "M00-T08"
+      ],
+      "classification": "P1 C3/R3",
+      "acceptance": "Cliente gerado; frontend consulta API com PostgreSQL real.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T10",
+      "feature": "F00.2",
+      "task": "Configurar worker e scheduler com harness de teste. Backend.",
+      "dependencies": [
+        "M00-T06",
+        "M00-T07"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Processos independentes iniciam; health e tarefa técnica verificáveis.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T11",
+      "feature": "F00.3",
+      "task": "Configurar lint, formatação, tipagem e fronteiras backend. Backend.",
+      "dependencies": [
+        "M00-T07"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Ruff, mypy, Import Linter rejeitam violações controladas.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T12",
+      "feature": "F00.3",
+      "task": "Configurar lint, formatação, tipagem e fronteiras frontend. Frontend.",
+      "dependencies": [
+        "M00-T08"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "ESLint, Prettier e TS strict rejeitam violações controladas.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T13",
+      "feature": "F00.3",
+      "task": "Configurar pytest, coverage e Testcontainers. QA.",
+      "dependencies": [
+        "M00-T06",
+        "M00-T07"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Testes reais de persistência, falha e transação; relatório gerado.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Hypothesis e Factory Boy; propriedade violada detectada e seed reproduzível."
+      ]
+    },
+    {
+      "id": "M00-T14",
+      "feature": "F00.3",
+      "task": "Configurar Vitest, Playwright, axe-core e regressão visual. QA/UI.",
+      "dependencies": [
+        "M00-T08",
+        "M00-T09"
+      ],
+      "classification": "P1 C3/R2",
+      "acceptance": "Jornada real, detecção de falha e contraste; baseline revisada.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: fast-check, axe, Playwright visual, matriz de browsers/viewport; controle de contraste e regressão."
+      ]
+    },
+    {
+      "id": "M00-T15",
+      "feature": "F00.3",
+      "task": "Configurar Mutmut e Stryker seletivamente. QA.",
+      "dependencies": [
+        "M00-T13",
+        "M00-T14"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Mutação intencional relevante detectada; relatório real.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Validar Mutmut/Stryker com mutação relevante; sem métricas artificiais."
+      ]
+    },
+    {
+      "id": "M00-T16",
+      "feature": "F00.3",
+      "task": "Configurar Gitleaks, pip-audit, auditoria JS e Trivy. Security.",
+      "dependencies": [
+        "M00-T04",
+        "M00-T05",
+        "M00-T09"
+      ],
+      "classification": "P0 C2/R4",
+      "acceptance": "Segredo fictício e fixture de vulnerabilidade detectados; sem credencial real.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Bandit, Semgrep, OWASP ZAP e matriz ASVS; controles positivos/negativos em ambiente isolado.",
+        "ACV-008 Anexo A: Validar exposição de portas e segredos, inclusive IPv4/IPv6 e regras Docker."
+      ]
+    },
+    {
+      "id": "M00-T17",
+      "feature": "F00.4",
+      "task": "Configurar Makefile e isolamento por worktree. DevOps.",
+      "dependencies": [
+        "M00-T05",
+        "M00-T09",
+        "M00-T10",
+        "M00-T11",
+        "M00-T12",
+        "M00-T13",
+        "M00-T14",
+        "M00-T15",
+        "M00-T16",
+        "M00-T21"
+      ],
+      "classification": "P1 C3/R3",
+      "acceptance": "Dois ambientes simultâneos sem conflito; comandos oficiais executados.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Comandos e jobs de segurança, carga, mutação, acessibilidade e evidências; pipelines separados para testes caros.",
+        "ACV-008 Anexo A: Comandos operacionais e validação CI de playbooks, configurações e scripts, sem credenciais de produção."
+      ]
+    },
+    {
+      "id": "M00-T18",
+      "feature": "F00.4",
+      "task": "Configurar CI, checks obrigatórios e artefatos. DevOps.",
+      "dependencies": [
+        "M00-T03",
+        "M00-T17"
+      ],
+      "classification": "P0 C3/R4",
+      "acceptance": "PR inválido reprovado; execução válida passa; evidências anexadas.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Comandos e jobs de segurança, carga, mutação, acessibilidade e evidências; pipelines separados para testes caros.",
+        "ACV-008 Anexo A: Comandos operacionais e validação CI de playbooks, configurações e scripts, sem credenciais de produção."
+      ]
+    },
+    {
+      "id": "M00-T19",
+      "feature": "F00.4",
+      "task": "Configurar build, GHCR e release versionada. DevOps.",
+      "dependencies": [
+        "M00-T18"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Imagem não-root quando aplicável, digest e release de teste.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T20",
+      "feature": "F00.4",
+      "task": "Preparar CD, SSH restrito, migrations e recuperação. DevOps.",
+      "dependencies": [
+        "M00-T19",
+        "M00-T21",
+        "M00-T22"
+      ],
+      "classification": "P0 C3/R4",
+      "acceptance": "Deploy/recuperação isolados; autorização exigida; sem produção.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Restore consistente de banco e mídias; ensaio de recuperação/deploy isolado.",
+        "ACV-008 Anexo A: Provisionamento e deploy em VM limpa, modo manutenção, TLS de teste, backup preventivo e rollback por digest."
+      ]
+    },
+    {
+      "id": "M00-T21",
+      "feature": "F00.5",
+      "task": "Configurar logs, métricas, health, rotação e alertas. DevOps.",
+      "dependencies": [
+        "M00-T07",
+        "M00-T08",
+        "M00-T09",
+        "M00-T10",
+        "M00-T14"
+      ],
+      "classification": "P1 C3/R3",
+      "acceptance": "Falha simulada observável; nenhum segredo nos logs.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: k6, Lighthouse CI, EXPLAIN ANALYZE, Docker Stats e Toxiproxy; provar detecção de falhas e coleta de métricas.",
+        "ACV-008 Anexo A: Métricas, limites, alertas, deduplicação, recuperação, coleta de host sem Docker Socket na aplicação."
+      ]
+    },
+    {
+      "id": "M00-T22",
+      "feature": "F00.5",
+      "task": "Configurar pg_dump, Restic, retenção e restore. DevOps/Database.",
+      "dependencies": [
+        "M00-T05",
+        "M00-T06"
+      ],
+      "classification": "P0 C3/R4",
+      "acceptance": "Banco e mídias de teste restaurados e comparados; falha detectada.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Restore consistente de banco e mídias; ensaio de recuperação/deploy isolado.",
+        "ACV-008 Anexo A: Restic/S3 em alvo de teste autorizado, timer, retenção, verificação, restore coerente de banco/mídias e chaves separadas."
+      ]
+    },
+    {
+      "id": "M00-T23",
+      "feature": "F00.5",
+      "task": "Configurar Renovate, alertas e runbooks. DevOps/Docs.",
+      "dependencies": [
+        "M00-T18",
+        "M00-T21",
+        "M00-T22"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Configuração validada; rotina e tratamento documentados.",
+      "status": "planned",
+      "supplements": [
+        "ACV-008 Anexo A: Timers de manutenção, runbooks RB-001–012, registro de custos e incidentes; rotinas testadas conforme escopo disponível."
+      ]
+    },
+    {
+      "id": "M00-T24",
+      "feature": "F00.6",
+      "task": "Configurar ECC, perfis, skills, hooks e handoff. Architect.",
+      "dependencies": [
+        "M00-T02",
+        "M00-T17"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Sessão nova recupera contexto; agente respeita escopo; sem runtime IA.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T25",
+      "feature": "F00.6",
+      "task": "Implementar validador DAG e templates de tarefa. Planner.",
+      "dependencies": [
+        "M00-T02",
+        "M00-T03",
+        "M00-T17"
+      ],
+      "classification": "P1 C2/R2",
+      "acceptance": "Rejeita ciclo, ID inexistente e Ready indevido; teste de grafo válido.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Templates de matriz, defeito, execução e homologação; validação de referências.",
+        "ACV-008 Anexo A: Incluir ACV-008, governança operacional, templates e validação de referências."
+      ]
+    },
+    {
+      "id": "M00-T26",
+      "feature": "F00.6",
+      "task": "Validar orquestração, revisão e avaliação por evidências. QA/Planner.",
+      "dependencies": [
+        "M00-T18",
+        "M00-T24",
+        "M00-T25"
+      ],
+      "classification": "P1 C2/R3",
+      "acceptance": "Tarefa piloto e revisão independente; WIP e handoff registrados.",
+      "status": "planned",
+      "supplements": []
+    },
+    {
+      "id": "M00-T27",
+      "feature": "F00.7",
+      "task": "Homologar fundação, relatório e baseline. QA/Owner.",
+      "dependencies": [
+        "M00-T20",
+        "M00-T23",
+        "M00-T26"
+      ],
+      "classification": "P0 C3/R4",
+      "acceptance": "Clone limpo, falhas controladas, restore, CI/CD e gates; aprovação e tag.",
+      "status": "planned",
+      "supplements": [
+        "ACV-007 Anexo B: Homologar ferramentas, falhas controladas, recuperação e baseline; nenhum resultado fictício.",
+        "ACV-008 Anexo A: Homologar fundação completa, VM, falhas, idempotência, deploy, restore e evidências; tag foundation-v1.0.0 após aprovação."
+      ]
+    }
+  ],
+  "topological_order": [
+    "M00-T01",
+    "M00-T02",
+    "M00-T04",
+    "M00-T03",
+    "M00-T05",
+    "M00-T08",
+    "M00-T06",
+    "M00-T12",
+    "M00-T07",
+    "M00-T22",
+    "M00-T09",
+    "M00-T10",
+    "M00-T11",
+    "M00-T13",
+    "M00-T14",
+    "M00-T16",
+    "M00-T15",
+    "M00-T21",
+    "M00-T17",
+    "M00-T18",
+    "M00-T24",
+    "M00-T25",
+    "M00-T19",
+    "M00-T23",
+    "M00-T26",
+    "M00-T20",
+    "M00-T27"
+  ]
+}
