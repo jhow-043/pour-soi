@@ -1,6 +1,6 @@
 # Constituição de engenharia do Pour-soi
 
-**Versão proposta:** 1.0.0 | **Estado:** sujeita à revisão independente e aprovação do proprietário nesta PR.
+**Versão proposta:** 1.0.0 | **Estado:** texto integrado pela [PR #2](https://github.com/jhow-043/pour-soi/pull/2).
 
 ## I. Propósito e soberania
 
