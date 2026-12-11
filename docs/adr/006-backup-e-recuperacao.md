@@ -7,12 +7,17 @@ restaurado precisa preservar a correspondência entre registros e arquivos.
 
 ## Decisão de origem
 
-- Usar pg_dump e pg_restore para PostgreSQL e Restic criptografado para o conjunto
-  protegido. Coordenar escritas e retenção de mídias com o dump, usando manifesto de
-  snapshot para verificar a correspondência e a integridade do conjunto.
+- Usar pg_dump e pg_restore para PostgreSQL e Restic criptografado para proteger o
+  banco exportado, as mídias e as configurações necessárias. Coordenar escritas e
+  retenção de mídias com o dump, usando manifesto de snapshot para verificar a
+  correspondência e a integridade do conjunto.
 - Adotar o objetivo 3-2-1 e retenção de 7 diários, 4 semanais e 12 mensais. Manter
   credenciais e chaves de recuperação independentes do servidor original. Validar
-  a integridade após cada backup e ensaiar a recuperação conforme ACV-007 Q16.
+  a integridade após cada backup.
+- Ensaiar mensalmente a restauração de banco e mídias, trimestralmente a recuperação
+  por cópia externa e semestralmente a reconstrução em servidor novo. Comprovar a
+  recuperação integral antes da primeira release, conforme ACV-007 Q16 e ACV-008
+  Q07 e Q12.
 - Comprovar RPO de até 24 h e RTO de até 4 h em recuperação medida. Evidenciar
   consistência de registros, histórico e mídias, além dos smoke tests.
 

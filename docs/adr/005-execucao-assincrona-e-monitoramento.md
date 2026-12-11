@@ -10,8 +10,10 @@ Uma indisponibilidade total exige detecção externa à aplicação.
 - Usar fila durável em PostgreSQL e processos separados de worker e scheduler. Tarefas
   têm idempotência, tentativas limitadas, recuperação de abandono e registro de falhas.
 - Usar o scheduler para tarefas internas e systemd timers para backup e rotinas do
-  host. Designar um executor por rotina. Requisições administrativas passam por
-  integração autorizada, sem acesso da aplicação ao Docker Socket.
+  host. Designar um executor por rotina. Somente o perfil Owner autoriza solicitações
+  administrativas de backup. O encaminhamento ao host exige essa autorização e ocorre
+  sem acesso da aplicação ao Docker Socket. O perfil Integration fica restrito aos
+  seus escopos, que excluem a administração de backups.
 - Usar saúde, métricas, logs estruturados e alertas internos com dados protegidos.
   Para a publicação, validar monitoramento externo de disponibilidade e pelo menos
   um canal que avise o proprietário. Telegram permanece uma extensão futura.
@@ -33,7 +35,7 @@ observáveis pelos componentes que permanecem ativos.
 
 ## Fontes
 
-[ACV-005 Q12 e Q54](../engineering/ACV-005_Arquitetura_de_Software_v1.0.md) ·
+[ACV-005 Q12, Q41 e Q54](../engineering/ACV-005_Arquitetura_de_Software_v1.0.md) ·
 [ACV-008 Q10–Q12](../engineering/ACV-008_Implantacao_e_Operacao_v1.0.md) ·
 [RT-03 e RT-04](../engineering/BASELINE.md#2-consolidações-aprovadas) ·
 [ERS RNF-009–RNF-016](../engineering/ACV-003_Especificacao_de_Requisitos_de_Software_v1.1.md).
