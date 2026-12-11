@@ -1,0 +1,29 @@
+# Local environment files. Keep reviewed examples free of secrets.
+.env
+.env.*
+!.env.example
+
+# Python environments, caches, and local outputs.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript dependencies and generated outputs.
+node_modules/
+.pnpm-store/
+.next/
+coverage/
+playwright-report/
+test-results/
+
+# Reserved local data directories at the repository root.
+/secrets/
+/backups/
+/data/
+/media/
