@@ -41,4 +41,6 @@ No handoff e na PR, informe objetivo e referências, estado real, arquivos alter
 
 O orquestrador valida DoR, dependências, WIP e conflitos de escopo; distribui contexto e especializações e consolida evidências. Não altera arquitetura, requisitos ou gates unilateralmente. Revisores usam contexto independente. ECC, skills e hooks serão fixados, configurados e testados no M00; não suponha que estejam instalados. Aprendizados só alteram regras persistentes após aprovação e versionamento.
 
-Referências: [ACV-005 e ACV-006 via baseline](docs/engineering/BASELINE.md), [M00](docs/engineering/M00-BACKLOG.md) e ACV-007/008 para qualidade e operação.
+Referências: [ACV-005 e ACV-006 via baseline](docs/engineering/BASELINE.md),
+[ADRs iniciais](docs/adr/README.md), [M00](docs/engineering/M00-BACKLOG.md) e
+ACV-007/008 para qualidade e operação.

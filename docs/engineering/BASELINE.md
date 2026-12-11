@@ -1,10 +1,21 @@
 # Pour-soi | Baseline documental de engenharia v1.0
 
-**Data:** 09/12/2026. **Estado:** consolidação documental após aprovação do tratamento RT-01 a RT-18. Não confundir com a baseline técnica `foundation-v1.0.0`, que só será emitida após homologação do M00. **Escopo:** v1.0 do produto. **Autoridade:** proprietário.
+**Consolidação original:** 09/12/2026, após aprovação dos tratamentos RT-01 a RT-18.
+**Reconciliação documental:** 11/12/2026, na M00-T02.
+**Escopo:** v1.0 do produto. **Autoridade:** proprietário.
+A baseline técnica `foundation-v1.0.0` depende da homologação do M00.
 
 ## 1. Fontes e precedência
 
-As oito cópias técnicas abaixo preservam a identificação das versões oficiais. Os originais Word e ativos de design ficam no arquivo privado. A presente baseline explicita as decisões supervenientes, sem reescrever os documentos históricos. ACV-003 v1.1 é a referência normativa de requisitos; ACV-004 complementa a expressão visual; ACV-005 define arquitetura; ACV-006 planejamento; ACV-007 qualidade; ACV-008 operação. A constituição e os ADRs futuros devem respeitar este conjunto. Se houver conflito não tratado, bloquear a tarefa e solicitar decisão; não resolver automaticamente pela data de um arquivo.
+As oito cópias técnicas abaixo preservam a identificação das versões oficiais. Os originais
+Word e ativos de design ficam no arquivo privado. A presente baseline explicita as decisões
+supervenientes, sem reescrever os documentos históricos. ACV-003 v1.1 é a referência
+normativa de requisitos; ACV-004 complementa a expressão visual; ACV-005 define arquitetura;
+ACV-006 planejamento; ACV-007 qualidade; ACV-008 operação. A
+[Constituição](../../CONSTITUTION.md) estabelece a hierarquia operacional e os
+[ADRs](../adr/README.md) formalizam as decisões de arquitetura com referência a estas fontes.
+Se houver conflito não tratado, bloquear a tarefa e solicitar decisão; não resolver
+automaticamente pela data de um arquivo.
 
 - [ACV-001_Visao_e_Iniciacao_v0.2](ACV-001_Visao_e_Iniciacao_v0.2.md)
 - [ACV-002_Descoberta_e_Definicao_do_Produto_v1.0](ACV-002_Descoberta_e_Definicao_do_Produto_v1.0.md)
@@ -19,14 +30,14 @@ As oito cópias técnicas abaixo preservam a identificação das versões oficia
 
 | ID | Regra vigente | Estado / ação |
 |---|---|---|
-| RT-01 | GitHub público; dados, administração, credenciais e originais privados. | Repositório e commit inicial já registrados na conversa; T01 não encerrada. |
+| RT-01 | GitHub público; dados, administração, credenciais e originais privados. | Estrutura inicial e templates básicos integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3); T01 concluída. |
 | RT-02 | A ordem inicial do acervo é A–Z, lista e paginação 25 (50/100 opcionais); a ordem histórica da descoberta não prevalece. | Aplicar ACV-003/004. |
 | RT-03 | Monitoramento externo e canal de alerta validado antes da publicação. Telegram permanece futuro; nenhuma stack dedicada inicial. | Preparar interfaces M00; validação externa M08. |
 | RT-04 | Scheduler para tarefas internas, systemd timers para backup/host; um executor por rotina. Solicitações administrativas autorizadas sem Docker Socket. | Contrato e teste M00 antes de Ready. |
 | RT-05 | Ferramentas adicionais ACV-007 integram M00; mutação seletiva e testes significativos. Nenhum limiar de mutation score inventado. | Backlog consolidado. |
 | RT-06 | Protótipo v0.2 aprovado conceitualmente pelo proprietário, com ressalva de contraste das etiquetas no tema escuro. | Corrigir e testar na implementação; WCAG não homologada. |
 | RT-07 | Computador local primeiro; VPS Linux preferencial depois, Debian Stable preferencial, sem contratação antecipada. | Dimensionamento conforme medições M07/M08. |
-| RT-08 | Revisar documentação técnica pública, retirar informações pessoais desnecessárias e evidências sensíveis; originais/ativos ficam privados. | Cópias textuais preparadas; revisão humana antes de publicar. Sem licença aberta até decisão específica. |
+| RT-08 | Revisar documentação técnica pública, retirar informações pessoais desnecessárias e evidências sensíveis; originais/ativos ficam privados. | Cópias textuais integradas na [PR #1](https://github.com/jhow-043/pour-soi/pull/1); revisar novas publicações. Licença aberta depende de decisão específica. |
 | RT-09 | Revisão independente do agente e autorização humana de integração são controles distintos; não exigir autoaprovação formal impossível. PR não confiável sem segredos/runner pessoal. | M00-T03/T18/T20: verificar permissões, configurar e demonstrar controles efetivos. |
 | RT-10 | Recuperação do proprietário mediante comando local de emergência separado da CLI normal, restrito ao operador do host, auditável e com revogação de sessões. | ADR/contrato antes de M01; sem reset público ou elevação por token. |
 | RT-11 | Nunca reutilizar ID público, inclusive após restore antigo. Registro durável de emissão/reserva fora do ponto restaurável do banco; bloquear novas emissões sem limite seguro comprovado. | ADR e ensaios antes de M02; detalhar perda conjunta e reconciliação. |
@@ -38,7 +49,10 @@ As oito cópias técnicas abaixo preservam a identificação das versões oficia
 | RT-17 | Chrome, Firefox, Edge e Safari no plano; WebKit não substitui teste de Safari real. | M00 matriz; validação efetiva antes da release. |
 | RT-18 | Fixar versões compatíveis de ferramentas, runtimes e ECC; validar hooks, CI, Ansible, agentes. | M00-T04/T24 e tarefas correlatas; nada é considerado instalado. |
 
-Os tratamentos acima foram aprovados na conversa de 09/12/2026. Os detalhes dos contratos, ADRs, versões, condições de falha e testes ainda precisam ser definidos e validados antes da tarefa dependente. O parecer original [REVIEW-RT-v0.1.md](REVIEW-RT-v0.1.md) contém referências e justificativas.
+Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer original
+[REVIEW-RT-v0.1.md](REVIEW-RT-v0.1.md) preserva referências, justificativas e o estado de sua data.
+Os ADRs iniciais registram decisões de origem e indicam onde os detalhes em aberto serão
+definidos e validados.
 
 ## 3. Regras invariantes para a execução
 
@@ -54,12 +68,28 @@ Os tratamentos acima foram aprovados na conversa de 09/12/2026. Os detalhes dos 
 
 M00 fundação de engenharia; M01 núcleo administrativo; M02 primeira fatia de álbuns; M03 jogos/animes; M04 experiência pública; M05 gestão avançada; M06 integrações/portabilidade; M07 homologação integral; M08 release pública. Consultar ACV-006 Anexo B para épicos, features e alocação dos RF.
 
-O [backlog consolidado](M00-BACKLOG.md) preserva os 27 IDs e incorpora os complementos ACV-007/008. O [grafo JSON](M00-DAG.json) é uma representação planejada, ainda não sincronizada com GitHub Issues. Cada tarefa precisa de refinamento DoR e evidências. M00-T01: repositório criado e README inicial, ainda faltam estrutura e controles. M00-T02: documentação preparada, falta versionamento e constituição/AGENTS/ADRs. Demais tarefas não executadas nesta atividade.
+O [backlog consolidado](M00-BACKLOG.md) e o [grafo JSON](M00-DAG.json) preservam os 27 IDs e
+os complementos ACV-007/008. Esta reconciliação parte do histórico Git e das PRs localizadas.
+A configuração de Issues e Projects pertence à T03. Cada tarefa exige DoR e evidências próprias.
+
+| Marco | Estado e evidência |
+|---|---|
+| Cópias técnicas | Oito ACVs, baseline, parecer transversal, backlog e DAG integrados na [PR #1](https://github.com/jhow-043/pour-soi/pull/1). |
+| Governança | Constituição e [AGENTS.md](../../AGENTS.md) integrados na [PR #2](https://github.com/jhow-043/pour-soi/pull/2). |
+| M00-T01 | Concluída. Estrutura do monorepo, ignore, modelos básicos e [especificação](../../specs/m00-t01.md) integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3), com a [revisão independente dos quatro critérios](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996). |
+| M00-T02 | Em revisão. A [especificação](../../specs/m00-t02.md) vincula os ADRs iniciais e os modelos de qualidade e operação. A T03 reconciliará o estado para concluída após confirmar a integração e seus registros de revisão e aprovação. |
+
+A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
+não contém registros de revisão independente ou de aprovação separada da integração.
 
 ## 5. Fronteiras e pendências
 
 Não publicar originais Word, protótipo, imagens, credenciais, backups, topologia real, relatórios sensíveis ou dados culturais privados sem revisão e autorização adequadas. Esta versão é textual; a referência artística original deve permanecer disponível ao proprietário e aos agentes autorizados. Antes da publicação, revisar as cópias e direitos de ativos. Não há promessa de anonimato: o repositório público tem autoria e histórico visíveis.
 
-As versões exatas de dependências, configuração GitHub, ADRs e contratos de API, infraestrutura definitiva, domínio, custos, destino remoto real, alertas externos e resultados de homologação continuam pendentes. Os arquivos são planejamento; nenhuma implementação ou teste da aplicação foi realizado. A tag técnica `foundation-v1.0.0` não foi criada.
-
-Próxima ação: revisar este pacote, importar as cópias técnicas ao repositório por branch/PR, preparar CONSTITUTION.md e AGENTS.md, ADRs, templates e backlog operacional. Não executar M01 antes de M00 homologado.
+As versões exatas de dependências, configuração GitHub, contratos de API e demais contratos
+em aberto nos ADRs, infraestrutura definitiva, domínio, custos, destino externo de backup,
+alertas externos e homologação continuam pendentes. Os
+[modelos de qualidade](../quality/templates/README.md) e os
+[modelos operacionais](../operations/templates/README.md) aguardam evidências de execução
+das tarefas responsáveis. A entrada no M01 depende da homologação do M00 e da tag técnica
+`foundation-v1.0.0`, ainda pendente.
