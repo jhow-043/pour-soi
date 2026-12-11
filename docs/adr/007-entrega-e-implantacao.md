@@ -12,7 +12,8 @@ controle de acesso, autorização humana e recuperação demonstrada.
   preferências para produção, condicionadas a medições e autorização.
 - Trabalhar com GitHub público, branches curtas e worktrees isoladas. A integração
   por PR exige controles verificáveis, revisão independente e autorização do
-  proprietário. PRs não confiáveis ficam sem segredos de produção ou runner pessoal.
+  proprietário. Workflows de PRs não confiáveis executam sem acesso a segredos,
+  inclusive de teste e homologação, e sem usar runners pessoais.
 - Publicar imagens versionadas no GHCR e promover exatamente os digests homologados.
   Implantar com autorização, backup preventivo, migrations avaliadas e verificações de
   saúde e funcionamento. Recuperação por rollback de imagem exige compatibilidade
@@ -27,7 +28,7 @@ Os controles de branch, CI e CD precisam de demonstração no contexto do projet
 
 | Pendência | Tarefa responsável | Condição de resolução |
 |---|---|---|
-| Regra de integração e gates no GitHub | M00-T03 e M00-T18 | Verificar permissões, proteção e fluxo de autorização. Demonstrar PR válida e reprovação de uma PR inválida sem expor segredos. |
+| Regra de integração e gates no GitHub | M00-T03 e M00-T18 | Verificar permissões, proteção e fluxo de autorização. Demonstrar aprovação nos gates de uma PR válida e reprovação de uma PR inválida. Comprovar que workflows de PRs não confiáveis executam sem acesso a segredos, inclusive de teste e homologação, e sem usar runners pessoais. |
 | Manifesto de release | M00-T19 | Demonstrar release de teste com imagens identificadas por digest. |
 | Implantação e recuperação | M00-T20 | Definir autorização, acesso SSH, janela, concorrência, critérios de rollback e restore. Demonstrar implantação e recuperação em ambiente isolado. |
 | Hospedagem, domínio e TLS definitivos | Tarefa de infraestrutura da F08.1 | Selecionar infraestrutura com autorização e medições. Demonstrar domínio, renovação TLS e exposição autorizada antes da publicação. |

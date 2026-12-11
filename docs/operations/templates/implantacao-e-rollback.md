@@ -10,9 +10,13 @@
 | Digests anteriores e compatibilidade das migrations | |
 | Critérios para contenção, rollback ou restore autorizado | |
 
-| Etapa | Comando ou ação | Horário e duração | Código de saída, resultado e evidência |
-|---|---|---|---|
-| | | | |
+| Etapa | Comando ou ação | Horário e duração | Código de saída, resultado e evidência | Referência verificável aos logs |
+|---|---|---|---|---|
+| | | | | |
+
+Registre obrigatoriamente a referência verificável aos logs de cada etapa executada.
+Mantenha logs e outras evidências sensíveis em local de acesso restrito e registre
+somente a referência para revisores autorizados.
 
 | Encerramento | Preenchimento |
 |---|---|
