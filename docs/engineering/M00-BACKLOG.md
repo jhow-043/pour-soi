@@ -18,13 +18,14 @@ Preparar repositório público, monorepo e templates básicos. DevOps.
 
 Versionar ACV, constituição, AGENTS e ADRs iniciais. Docs/Architect.
 
-**Estado:** Em revisão. **Classe:** P0 C2/R2. **Dependências:** M00-T01.
+**Estado:** Concluída. **Classe:** P0 C2/R2. **Dependências:** M00-T01.
 
 **Aceitação mínima:** Referências válidas; conflito documental registrado.
 
-[Especificação da T02](../../specs/m00-t02.md). A atualização para concluída (`completed`)
-cabe à reconciliação da T03, após confirmar a integração da T02, a revisão independente e
-a aprovação do proprietário.
+[Especificação da T02](../../specs/m00-t02.md) ·
+[Parecer independente final](https://github.com/jhow-043/pour-soi/pull/4#issuecomment-7634101153) ·
+[PR #4 integrada pelo proprietário](https://github.com/jhow-043/pour-soi/pull/4) ·
+[Commit integrado](https://github.com/jhow-043/pour-soi/commit/cacd9a4dc9993026419a7357838e3110afcf895c).
 
 - ACV-007 Anexo B: Templates de matriz, defeito, execução e homologação; validação de referências.
 - ACV-008 Anexo A: Incluir ACV-008, governança operacional, templates e validação de referências.
@@ -36,6 +37,9 @@ Configurar Projects, Issues, milestones e proteções. DevOps.
 **Estado:** Planejada. **Classe:** P1 C2/R3. **Dependências:** M00-T01, M00-T02.
 
 **Aceitação mínima:** Quadro, templates e regra de integração demonstrados; plano verificado.
+
+[Especificação da T03](../../specs/m00-t03.md) ·
+[Configuração Git e GitHub no Debian](GITHUB-SETUP.md).
 
 ## M00-T04 | F00.2
 
