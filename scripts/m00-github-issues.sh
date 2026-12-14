@@ -166,9 +166,10 @@ while IFS= read -r spec; do
     fi
     number=$(jq -r .number <<<"$existing")
     current_parent "$number" >"$tmp/parent-$id"
+    # Roadmap issues expect no blockers, so observed blockers must still be checked.
+    list "$api/issues/$number/dependencies/blocked_by" \
+      | jq -c 'map(.id)' >"$tmp/deps-$id.json"
     if [[ $id == M00-T* ]]; then
-      list "$api/issues/$number/dependencies/blocked_by" \
-        | jq -c 'map(.id)' >"$tmp/deps-$id.json"
       deps=$(jq -c .dependencies <<<"$spec")
       if jq -e --argjson deps "$deps" \
         '. as $index | all($deps[]; . as $id | $index | has($id))' "$issues" >/dev/null; then
@@ -179,8 +180,6 @@ while IFS= read -r spec; do
       else
         record_change link-body "$id"
       fi
-    else
-      jq -cn '[]' >"$tmp/deps-$id.json"
     fi
   fi
 
@@ -200,7 +199,8 @@ while IFS= read -r spec; do
   deps=$(jq -c .dependencies <<<"$spec")
   jq -e --argjson deps "$deps" --slurpfile index "$issues" '
     [ $deps[] as $id | $index[0][$id].id | select(. != null) ] as $expected
-    | all(.[]; . as $edge | $expected | index($edge) != null)
+    | length == (unique | length)
+      and all(.[]; . as $edge | $expected | index($edge) != null)
   ' "$tmp/deps-$id.json" >/dev/null || die "Dependência fora do DAG em $id."
   while IFS= read -r dependency; do
     dep_id=$(jq -c --arg dep "$dependency" '.[$dep].id' "$issues")

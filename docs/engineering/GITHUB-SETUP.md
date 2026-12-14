@@ -58,6 +58,11 @@ estiver indisponível.
 
 ## GitHub CLI e permissões
 
+O [procedimento de isolamento e ensaios](M00-T03-ENSAIOS.md) define os ambientes
+do proprietário, do implementador e do revisor. O terminal, o cofre, o agente
+SSH e as conexões GitHub do proprietário ficam fora do alcance das sessões de
+implementação e de revisão.
+
 1. Use uma sessão própria com Secret Service acessível e cofre desbloqueado. Antes de
    autorizar OAuth, teste a gravação, leitura e remoção de um valor fictício no mesmo
    cofre, usando a ferramenta da estação. Valide com a mesma conta e sessão que
@@ -135,9 +140,11 @@ bash scripts/m00-github-issues.sh preview
 A operação inicial espera 9 milestones, 75 Issues, 51 vínculos pai–filho, 63 dependências
 nativas e 4 novos labels. O lote fecha as Issues T01 e T02 com motivo `completed` e
 preserva as demais. A segunda prévia deve ter zero operações pendentes para o lote.
-Os IDs no título identificam Issues existentes. Colisões de ID, outros pais e
-dependências fora do DAG bloqueiam a aplicação. O importador só edita o bloco de
-dependências no corpo de uma Issue preexistente. Gere a listagem verificável de
+Os IDs no título identificam Issues existentes. O importador consulta os bloqueadores
+de todos os épicos, features e tarefas do manifesto. Colisões de ID, outros pais e
+dependências excedentes ou duplicadas bloqueiam o lote antes de qualquer gravação.
+O importador só edita o bloco de dependências no corpo das tarefas preexistentes.
+Gere a listagem verificável de
 ID, número e URL em leitura após o lote.
 
 ```bash
@@ -173,10 +180,15 @@ bash scripts/m00-github-project.sh NUMERO_DO_PROJECT preview
 ```
 
 O importador de itens espera as 75 Issues e os campos já configurados. Ele preenche
-os campos ausentes, preserva o andamento operacional e reconcilia os estados
-históricos. Confira os itens e estados nas duas visões e no relatório da API. Após
+os campos ausentes e usa o manifesto para inicializar um `Status` em branco.
+Um `Status` já atribuído é preservado, inclusive `Backlog` após uma devolução
+deliberada e o estado de tarefas históricas. Confira os itens e estados nas duas
+visões e no relatório da API. Após
 a configuração, o proprietário pode retirar o escopo `project` da sessão usada
 só para essa tarefa.
+
+Os testes de regressão dos dois importadores usam fixtures locais e rodam sem
+conexão autenticada. Execute `bash tests/m00-github-importers.sh` no checkout.
 
 ## Validação dos templates e entrega
 
@@ -188,3 +200,26 @@ distintos de revisão e aprovação. Complete a PR com a Issue da T03, o SHA rev
 a prévia e o resultado do lote, as regras observadas e os testes efetuados ou
 bloqueados. Examine os registros públicos para evitar dados privados. Abra a PR e
 encaminhe ao proprietário para designação de revisão independente.
+
+Para atualizar uma PR existente a partir de um bundle, o proprietário faz a
+publicação no seu próprio terminal. Confirme a URL de `origin`, o SHA esperado
+no handoff e o conteúdo do bundle. Um avanço remoto desde o início da correção
+exige reconciliação antes de publicar.
+
+```bash
+set -e
+branch=chore/m00-t03
+bundle=/caminho/da/entrega.bundle
+git fetch origin "refs/heads/$branch"
+published=$(git rev-parse FETCH_HEAD)
+git bundle verify "$bundle"
+git fetch "$bundle" "refs/heads/$branch"
+candidate=$(git rev-parse FETCH_HEAD)
+git merge-base --is-ancestor "$published" "$candidate"
+git log --oneline "$published..$candidate"
+git push origin "$candidate:refs/heads/$branch"
+```
+
+O push é um avanço direto da branch da PR existente. A nova revisão deve referenciar
+o SHA publicado e o resultado dos ensaios. O estado operacional segue a decisão
+registrada na Issue e no Project.

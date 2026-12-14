@@ -97,10 +97,7 @@ jq -ce --slurpfile project "$tmp/project.json" --slurpfile issues "$tmp/issues.j
        | map(select(.field.name != null) | {key: .field.name, value: .}) | from_entries) as $current
     | [
         field("ID"; .id; "TEXT"),
-        (if .status == "Done" or $current.Status == null
-           or (.id == "M00-T03" and $current.Status.optionId ==
-               field("Status"; "Backlog"; "SINGLE_SELECT").value.singleSelectOptionId)
-         then field("Status"; .status; "SINGLE_SELECT") else empty end),
+        (if $current.Status == null then field("Status"; .status; "SINGLE_SELECT") else empty end),
         (if .kind == "task" then
            field("Prioridade"; .priority; "SINGLE_SELECT"),
            field("Complexidade"; .complexity; "SINGLE_SELECT"),
@@ -113,7 +110,6 @@ jq -ce --slurpfile project "$tmp/project.json" --slurpfile issues "$tmp/issues.j
       | if $old == null then .
         elif (.value.text // .value.singleSelectOptionId) == ($old.value // $old.optionId)
         then empty
-        elif .name == "Status" then .
         else error("Campo divergente em \($spec.id): \(.name)") end
       )
     | {id: $spec.id, issue: $issue.node_id, item: $item.id, fields: .}

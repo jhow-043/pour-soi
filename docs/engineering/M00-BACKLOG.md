@@ -34,12 +34,13 @@ Versionar ACV, constituição, AGENTS e ADRs iniciais. Docs/Architect.
 
 Configurar Projects, Issues, milestones e proteções. DevOps.
 
-**Estado:** Em revisão. **Classe:** P1 C2/R3. **Dependências:** M00-T01, M00-T02.
+**Estado:** Em correção após revisão independente. **Classe:** P1 C2/R3. **Dependências:** M00-T01, M00-T02.
 
 **Aceitação mínima:** Quadro, templates e regra de integração demonstrados; plano verificado.
 
 [Especificação da T03](../../specs/m00-t03.md) ·
 [Configuração Git e GitHub no Debian](GITHUB-SETUP.md) ·
+[Parecer da revisão da T03](https://github.com/jhow-043/pour-soi/pull/80#pullrequestreview-6336686969) ·
 [Acompanhamento da T03](https://github.com/jhow-043/pour-soi/issues/55).
 
 ## M00-T04 | F00.2
