@@ -137,8 +137,15 @@ nativas e 4 novos labels. O lote fecha as Issues T01 e T02 com motivo `completed
 preserva as demais. A segunda prévia deve ter zero operações pendentes para o lote.
 Os IDs no título identificam Issues existentes. Colisões de ID, outros pais e
 dependências fora do DAG bloqueiam a aplicação. O importador só edita o bloco de
-dependências no corpo de uma Issue preexistente. Registre o mapa de ID estável para
-número e URL no relatório de entrega.
+dependências no corpo de uma Issue preexistente. Gere a listagem verificável de
+ID, número e URL em leitura após o lote.
+
+```bash
+gh api --paginate 'repos/jhow-043/pour-soi/issues?state=all&per_page=100' \
+  --jq '.[] | select(has("pull_request") | not)
+    | (.title | capture("^\\[(?<id>[^]]+)\\]").id) as $id
+    | [$id, .number, .html_url] | @tsv' | sort
+```
 
 ## Configuração do Project
 
@@ -149,8 +156,9 @@ número e URL no relatório de entrega.
    `Review`, `Validation`, `Done` e `Blocked`. Adicione `ID` e `Especialização` como
    texto, `Prioridade` como seleção única `P0`–`P3`, `Complexidade` com `C1`–`C4` e
    `Risco` com `R1`–`R4`. Use os campos nativos de milestone, labels e responsável.
-   Crie **Quadro M00** como quadro agrupado por `Status` e filtrado pelo milestone
-   M00. Crie **Roadmap** como tabela agrupada por milestone. Preserve o WIP de duas
+   Configure **Quadro M00** como quadro com colunas por `Status` e filtro
+   `milestone:"M00 · Fundação de engenharia"`. Configure **Roadmap** como tabela
+   agrupada por milestone. Preserve o WIP de duas
    implementações independentes, uma revisão simultânea e um milestone ativo.
 3. Antes de importar, confirme as transições automáticas do Project. A promoção para
    `Ready` depende da DoR e de todas as dependências concluídas. A revisão da PR da T03

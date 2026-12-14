@@ -72,6 +72,11 @@ O [backlog consolidado](M00-BACKLOG.md) e o [grafo JSON](M00-DAG.json) preservam
 os complementos ACV-007/008. Esta reconciliação parte do histórico Git e das PRs localizadas.
 A configuração de Issues e Projects pertence à T03. Cada tarefa exige DoR e evidências próprias.
 
+O acompanhamento operacional usa o Project privado Pour-soi nº 3 e os
+[milestones do repositório](https://github.com/jhow-043/pour-soi/milestones).
+A [especificação da T03](../../specs/m00-t03.md) registra a verificação do inventário,
+das proteções e dos templates.
+
 | Marco | Estado e evidência |
 |---|---|
 | Cópias técnicas | Oito ACVs, baseline, parecer transversal, backlog e DAG integrados na [PR #1](https://github.com/jhow-043/pour-soi/pull/1). |
