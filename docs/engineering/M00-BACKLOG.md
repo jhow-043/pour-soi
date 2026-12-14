@@ -6,17 +6,25 @@ Fonte: ACV-006 Anexo A + ACV-007 Anexo B + ACV-008 Anexo A + RT. 27 tarefas, 63 
 
 Preparar repositório público, monorepo e templates básicos. DevOps.
 
-**Estado:** Parcial (repositório/README registrados na conversa). **Classe:** P0 C2/R2. **Dependências:** Nenhuma.
+**Estado:** Concluída. **Classe:** P0 C2/R2. **Dependências:** Nenhuma.
 
 **Aceitação mínima:** Clone limpo; estrutura e ignore revisados.
+
+[Especificação da T01](../../specs/m00-t01.md) ·
+[PR #3 integrada](https://github.com/jhow-043/pour-soi/pull/3) ·
+[Revisão independente](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996).
 
 ## M00-T02 | F00.1
 
 Versionar ACV, constituição, AGENTS e ADRs iniciais. Docs/Architect.
 
-**Estado:** Parcial (pacote documental preparado, não versionado). **Classe:** P0 C2/R2. **Dependências:** M00-T01.
+**Estado:** Em revisão. **Classe:** P0 C2/R2. **Dependências:** M00-T01.
 
 **Aceitação mínima:** Referências válidas; conflito documental registrado.
+
+[Especificação da T02](../../specs/m00-t02.md). A atualização para concluída (`completed`)
+cabe à reconciliação da T03, após confirmar a integração da T02, a revisão independente e
+a aprovação do proprietário.
 
 - ACV-007 Anexo B: Templates de matriz, defeito, execução e homologação; validação de referências.
 - ACV-008 Anexo A: Incluir ACV-008, governança operacional, templates e validação de referências.

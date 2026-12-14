@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "state": "planned_not_executed",
+  "state": "partially_executed",
   "tasks": [
     {
       "id": "M00-T01",
@@ -9,7 +9,7 @@
       "dependencies": [],
       "classification": "P0 C2/R2",
       "acceptance": "Clone limpo; estrutura e ignore revisados.",
-      "status": "partial_reported",
+      "status": "completed",
       "supplements": []
     },
     {
@@ -21,7 +21,7 @@
       ],
       "classification": "P0 C2/R2",
       "acceptance": "Referências válidas; conflito documental registrado.",
-      "status": "partial_documentary",
+      "status": "in_review",
       "supplements": [
         "ACV-007 Anexo B: Templates de matriz, defeito, execução e homologação; validação de referências.",
         "ACV-008 Anexo A: Incluir ACV-008, governança operacional, templates e validação de referências."
