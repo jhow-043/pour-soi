@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local toolchain installs and caches, isolated per worktree.
+/.toolchain/
+
 # Python environments, caches, and local outputs.
 .venv/
 __pycache__/
