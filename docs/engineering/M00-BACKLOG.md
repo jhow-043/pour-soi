@@ -36,10 +36,11 @@ Configurar Projects, Issues, milestones e proteções. DevOps.
 
 **Estado:** Em correção após revisão independente. **Classe:** P1 C2/R3. **Dependências:** M00-T01, M00-T02.
 
-**Aceitação mínima:** Quadro, templates e regra de integração demonstrados; plano verificado.
+**Aceitação mínima:** Inventário, templates, isolamento no WSL e segundo Debian,
+proteção da main e integração do proprietário demonstrados conforme T03-CA-01–05.
 
 [Especificação da T03](../../specs/m00-t03.md) ·
-[Configuração Git e GitHub no Debian](GITHUB-SETUP.md) ·
+[Configuração Git e GitHub](GITHUB-SETUP.md) ·
 [Parecer da revisão da T03](https://github.com/jhow-043/pour-soi/pull/80#pullrequestreview-6336686969) ·
 [Acompanhamento da T03](https://github.com/jhow-043/pour-soi/issues/55).
 

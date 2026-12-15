@@ -1,6 +1,8 @@
 # Constituição de engenharia do Pour-soi
 
-**Versão proposta:** 1.0.0 | **Estado:** texto integrado pela [PR #2](https://github.com/jhow-043/pour-soi/pull/2).
+**Versão:** 1.1.0 | **Decisão de governança:** aprovada pelo proprietário em 15/12/2026.
+A homologação dos controles segue na M00-T03. A versão 1.0.0 foi integrada pela
+[PR #2](https://github.com/jhow-043/pour-soi/pull/2).
 
 ## I. Propósito e soberania
 
@@ -26,6 +28,13 @@ Testes devem demonstrar comportamentos reais e detectar defeitos: sucesso, falha
 
 O repositório é público; credenciais, dados reais, originais privados, evidências sensíveis e backups não são. Aplicar privilégio mínimo, isolamento por ambiente, autorização no backend e controles ASVS nível 2 aplicáveis. Nenhum segredo de produção em PRs não confiáveis ou acesso de agentes ao Docker Socket de produção. Proteger IDs públicos contra reutilização inclusive após restauração; preservar histórico e integridade transacional, revogar exposição de conteúdo oculto na infraestrutura controlada e coordenar backup de banco e mídias. Backups 3-2-1 são objetivo operacional, com RPO de 24 h e RTO de 4 h a comprovar. Operações destrutivas, restauração de dados reais e gastos dependem de autorização humana.
 
+Uma única conta pessoal GitHub pertence ao proprietário. A sessão administrativa fica
+no Windows. Os agentes desenvolvem em Debian WSL, com barreiras verificáveis contra
+acesso à autenticação do proprietário por arquivos, processos, sockets, integrações
+ou conectores. O acesso público necessário ao desenvolvimento é preservado pelos
+canais compatíveis com essa separação. A VM Debian adicional serve à homologação e
+aos ensaios. A configuração precisa ser comprovada antes de ser considerada efetiva.
+
 ## VII. Expressão artística e acessibilidade
 
 Preservar a direção artística aprovada, autenticidade e procedência das mídias, WCAG 2.2 AA e comportamento responsivo. Não gerar substitutos para capas culturais, descaracterizar a interface para aprovar testes ou atualizar referências visuais sem justificativa e autorização. Decisões de conteúdo pessoal e direção artística pertencem ao proprietário.
@@ -33,6 +42,12 @@ Preservar a direção artística aprovada, autenticidade e procedência das míd
 ## VIII. Independência de revisão e integração
 
 Nenhum agente aprova a própria implementação. Revisão independente e autorização humana são controles distintos; não exigir autoaprovação formal da própria PR. Ausência de revisor independente é impedimento, não aprovação implícita. Integrar por PR, com Definition of Done (DoD), evidências e autorização do proprietário. Proteger main e validar os mecanismos de CI/CD antes de confiar neles. Produção recebe exatamente o artefato homologado por digest, mediante autorização. Não declarar controles configurados antes da validação efetiva.
+
+Implementador e revisor trabalham em sessões independentes, com clones separados.
+O proprietário publica branches, registros oficiais e merges no GitHub. O revisor
+produz o parecer e identifica o SHA avaliado. O proprietário publica o parecer com
+a autoria técnica explícita e registra sua decisão de integração separadamente.
+Uma alteração no SHA submetido invalida o parecer e a autorização anteriores.
 
 ## IX. Continuidade e governança
 

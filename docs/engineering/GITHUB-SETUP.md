@@ -1,151 +1,174 @@
-# Configuração do Git e GitHub no Debian
+# Configuração do Git e GitHub
 
-## Estação de trabalho
+A [decisão de governança](BASELINE.md#governança-github-aprovada-em-15122026)
+reserva a operação autenticada do GitHub ao proprietário no Windows. O
+[procedimento de isolamento e ensaios](M00-T03-ENSAIOS.md) organiza o diagnóstico,
+as autorizações específicas e a homologação da T03.
 
-1. Confirme a resolução de `github.com` e `api.github.com` e instale os pacotes Debian
-   `git`, `openssh-client`, `gh`, `jq` e `curl`, conforme disponíveis. Registre as versões
-   de Git, OpenSSH, `gh` e `jq`. Em WSL, use um terminal em sessão com rede e cofre
-   operacionais. A instalação no sistema exige a conta administradora da estação.
-2. Em um clone, configure a identidade aprovada para esse repositório. O nome e o endereço
-   dos commits são públicos. Use o endereço `noreply` informado nas configurações da conta
-   GitHub se quiser manter o e-mail pessoal privado. Confira a autoria no terminal
-   antes de publicar.
+## Windows do proprietário
 
-```bash
+- Use Git, OpenSSH, `gh` e navegador nativos do Windows no perfil do proprietário.
+  Registre as versões e a conta. Use a identidade local aprovada e o e-mail
+  `noreply` informado pelo GitHub. Um commit local pode ter autoria diferente da
+  conta que publica o commit no GitHub.
+- Mantenha a chave SSH privada com frase secreta e o cofre do GitHub CLI no Windows.
+  Ao cadastrar uma chave, envie apenas a chave pública. Confirme o fingerprint
+  oficial do host e a conta retornada por `ssh -T git@github.com`. A saudação correta
+  pode vir com código de saída 1. A autenticação SSH e o protocolo Git são
+  verificados no terminal nativo do proprietário.
+  [Fingerprints oficiais](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) ·
+  [Teste de conexão SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
+- Na sessão própria, use `gh auth login --hostname github.com --git-protocol ssh --web`
+  e confira `gh auth status --hostname github.com` e `gh api user --jq .login`.
+  Confirme a origem segura da credencial antes de prosseguir. Se o `gh` registrar
+  fallback em `hosts.yml`, interrompa e trate o credenciamento recém-criado na
+  própria sessão, preservando as demais entradas. Autorize `project` somente
+  quando a operação exigir. Retenha só a informação de conta, origem e escopos.
+  [Manual de autenticação](https://cli.github.com/manual/gh_auth_login)
+- As conexões de GitHub do proprietário, seu navegador e os helpers de Git ficam
+  fora dos perfis de desenvolvimento e revisão. Verifique também conectores e
+  serviços executados fora do WSL. Se um login, helper ou conector anterior permitir
+  acesso pelos agentes, o proprietário trata esse alcance como impedimento e decide
+  sobre a retirada ou revogação pontual antes de habilitar o perfil. O Git
+  Credential Manager pode compartilhar o
+  cofre do Windows com o WSL quando configurado como helper desse ambiente.
+  [Git e credenciais no WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-git)
+
+No clone administrativo, confira a autoria e os destinos. Os comandos de escrita
+no GitHub apresentados neste documento são reservados ao proprietário no Windows.
+
+```powershell
+git remote -v
 git config --local user.name 'NOME CONFIRMADO'
 git config --local user.email 'ENDEREÇO NOREPLY CONFIRMADO'
 git config --local user.useConfigOnly true
 git var GIT_AUTHOR_IDENT
+gh api 'repos/jhow-043/pour-soi/rulesets/29140337' --jq '{id, enforcement, rules, bypass_actors}'
+gh api 'repos/jhow-043/pour-soi/rules/branches/main'
+gh api 'repos/jhow-043/pour-soi/branches/main/protection'
 ```
 
-3. Reutilize uma chave pessoal autorizada para o dispositivo ou crie uma Ed25519 com frase
-   secreta fora do repositório. Confira se o caminho escolhido está livre antes de criar
-   a chave. Carregue a chave no `ssh-agent` da sessão e cadastre apenas o arquivo `.pub`
-   em **Settings → SSH and GPG keys** da conta. Faça essas operações em terminal próprio.
+Registre se a proteção clássica existe ou qual código HTTP foi retornado. A prova
+da proteção efetiva inclui o ruleset ativo, as regras aplicáveis e o SHA,
+independentemente da presença de uma regra clássica.
+
+## Desenvolvimento e revisão em Debian WSL
+
+- Use clones Linux separados para a implementação e a revisão, com diretórios
+  `.git`, sessões, ambiente de execução e evidências independentes. Worktrees são
+  permitidas dentro do clone de um mesmo papel. Use branches curtas e configure a
+  identidade local do autor. O revisor recebe o SHA e os critérios e verifica a
+  correspondência em seu próprio checkout.
+- Preserve VS Code e ECC no uso diário. Valide os canais disponíveis no perfil
+  real, inclusive extensões locais e remotas, comandos e hooks do ECC, IDE IPC
+  e conectores. O agente pode editar, testar e ler o que é público por canais
+  aprovados. O cofre, os helpers do Windows e as sessões administrativas ficam
+  fora de seu alcance. A instalação e a fixação de versões do ECC continuam no
+  escopo previsto para a T24. [Desenvolvimento com VS Code no WSL](https://code.visualstudio.com/docs/remote/wsl)
+- Preserve documentação e downloads públicos e o clone/fetch público onde o
+  perfil permite leitura sem autenticação, sem proxy autenticado e sem acesso
+  ao host Windows. Se o canal não separar leitura e escrita (por exemplo,
+  o Git pode usar `POST` para fetch), use o leitor público disponível ou
+  entregue o checkout ou cache verificado por bundle. Um bloqueio por método
+  HTTP sozinho não caracteriza os canais permitidos de Git. A escolha de uma
+  barreira que prejudique a rotina exige avaliação com o proprietário.
+
+O [diagnóstico de WSL](../../scripts/m00-t03-audit-wsl.sh) identifica sinais de
+integração e de configuração sem chamar logins, helpers ou executáveis do Windows.
+Ele é um inventário. A aceitação depende também dos ensaios positivos e negativos
+nos perfis reais.
+
+## Transferência de bundle e parecer
+
+1. No WSL, o implementador prepara um bundle com a ref da branch e a base
+   acordada. Inclua no handoff a tarefa, PR existente, base, SHA de destino, ref,
+   hashes SHA-256 dos arquivos e testes ou impedimentos. O revisor produz um
+   parecer separado em Markdown, com identificação da sessão, data, SHA,
+   conclusão e referências às evidências. Confira antes da entrega se os
+   arquivos contêm só material apto à revisão. [Git bundle](https://git-scm.com/docs/git-bundle)
+2. Use uma pasta de entrega no disco Linux do agente com arquivos regulares
+   `.bundle` e `.md`. A partir do Windows, o proprietário copia explicitamente
+   esses arquivos pela pasta WSL selecionada, como
+   `\\wsl.localhost\<distribuição>\home\<usuário>\entrega`, ou por um canal local
+   aprovado com a mesma direção de transferência. Separe a pasta receptora
+   do cofre, dos perfis administrativos e do clone de trabalho. Recuse links,
+   pontos de reanálise e arquivos inesperados. Compare os hashes copiados com
+   o handoff e abra o parecer como texto. Hashes verificam os bytes da entrega.
+3. No clone Windows confiável que contém a base, confira o repositório e o SHA
+   remoto esperado, verifique o bundle, busque somente a ref declarada e inspecione
+   o diff sem fazer checkout ou executar os arquivos recebidos. A publicação
+   posterior é uma operação distinta do proprietário. Se a branch remota
+   avançou ou o SHA divergir do handoff, interrompa e reconcilie.
 
 ```bash
-install -d -m 700 ~/.ssh
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_pour_soi
-ssh-add ~/.ssh/id_ed25519_pour_soi
-ssh -T -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_pour_soi git@github.com
+# WSL, após verificar a base e a branch do handoff.
+base=SHA_PUBLICADO_VERIFICADO
+branch=chore/m00-t03
+git merge-base --is-ancestor "$base" "refs/heads/$branch" &&
+  git bundle create entrega-t03.bundle "$base..refs/heads/$branch" &&
+  git bundle verify entrega-t03.bundle &&
+  sha256sum entrega-t03.bundle
 ```
 
-Se o `ssh-agent` estiver ausente, inicie-o na sua sessão antes de usar `ssh-add`.
-Antes de aceitar a chave do servidor no primeiro acesso, compare o fingerprint com
-a [lista oficial](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
-Se a porta 22 estiver bloqueada, teste
-[SSH em ssh.github.com:443](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)
-e registre a opção correspondente na sua configuração SSH. A saudação do `ssh -T`
-deve identificar a conta esperada. O GitHub pode retornar código 1 mesmo após autenticar,
-pois o serviço SSH fornece acesso Git ·
-[Como testar a conexão](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection).
-
-Para a chave com nome específico, configure `IdentityFile` e `IdentitiesOnly yes` na
-entrada aplicável do `~/.ssh/config` ou no alias da conta. Preserve entradas de outras
-contas. Troque a URL do remoto apenas no repositório autorizado.
-
-```bash
-git remote set-url origin git@github.com:jhow-043/pour-soi.git
-git ls-remote --exit-code origin refs/heads/main
-git fetch origin
-git worktree add -b chore/m00-t03 CAMINHO_LIVRE origin/main
+```powershell
+# Windows, no clone administrativo existente. Preencha conforme o handoff.
+$ref = 'refs/heads/chore/m00-t03'
+$base = 'SHA_PUBLICADO_VERIFICADO'
+$expected = 'SHA_DO_BUNDLE'
+$bundle = 'C:\pasta-de-recepcao\entrega-t03.bundle'
+$allowed = @('git@github.com:jhow-043/pour-soi.git', 'https://github.com/jhow-043/pour-soi.git')
+if ((git remote get-url origin) -cnotin $allowed -or
+    (git remote get-url --push origin) -cnotin $allowed) {
+    throw 'O clone aponta para outro repositório'
+}
+Get-FileHash -Algorithm SHA256 -LiteralPath $bundle
+git fetch --no-tags origin $ref
+if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $base) {
+    throw 'A branch remota diverge da base do handoff'
+}
+git bundle verify $bundle
+if ($LASTEXITCODE -ne 0) { throw 'Bundle inválido' }
+git bundle list-heads $bundle
+git -c submodule.recurse=false fetch --no-tags $bundle $ref
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao importar a ref declarada' }
+$candidate = git rev-parse FETCH_HEAD
+if ($candidate -ne $expected) { throw 'SHA diferente do handoff' }
+git merge-base --is-ancestor $base $candidate
+if ($LASTEXITCODE -ne 0) { throw 'A entrega exige reconciliação' }
+git -c core.pager=cat diff --no-ext-diff --no-textconv $base $candidate
 ```
 
-Para um fork, mantenha o upstream público em `upstream` e o remoto de publicação em
-`origin`. Empurre apenas a branch de trabalho com a identidade aprovada. Preserve as
-branches e worktrees registradas, inclusive quando o caminho de uma worktree antiga
-estiver indisponível.
+Depois de conferir hash, ref, diff e permissões, o proprietário pode
+publicar a ref existente por avanço direto com
+`git push origin "$($candidate):$ref"` no PowerShell. Na PR, publique o parecer
+em nome do revisor identificado, com SHA, conclusão e evidências. Registre a
+decisão humana em separado. Um SHA novo exige nova revisão e autorização.
 
-## GitHub CLI e permissões
+## Issues, milestones e Project
 
-O [procedimento de isolamento e ensaios](M00-T03-ENSAIOS.md) define os ambientes
-do proprietário, do implementador e do revisor. O terminal, o cofre, o agente
-SSH e as conexões GitHub do proprietário ficam fora do alcance das sessões de
-implementação e de revisão.
-
-1. Use uma sessão própria com Secret Service acessível e cofre desbloqueado. Antes de
-   autorizar OAuth, teste a gravação, leitura e remoção de um valor fictício no mesmo
-   cofre, usando a ferramenta da estação. Valide com a mesma conta e sessão que
-   executarão o `gh`. A ausência de um gerenciador de credenciais funcional bloqueia o
-   login persistente.
-2. Abra `gh auth login --hostname github.com --git-protocol ssh --web`. Acrescente
-   `--skip-ssh-key` quando a versão oferecer a opção. Se a CLI perguntar, dispense o
-   envio de chave pela CLI quando ela já estiver registrada. Faça a autenticação no
-   navegador do titular. Verifique `gh auth status --hostname github.com` e
-   `gh api --hostname github.com user --jq .login` na própria sessão.
-3. Confirme no `auth status` que a origem é o cofre. Algumas versões gravam em
-   `hosts.yml` se o cofre falhar. Se ocorrer, interrompa, revogue o credenciamento
-   recém-criado e trate o registro de fallback na sessão do titular antes de tentar
-   novamente. Preserve outras entradas. Evite `--show-token`, rastreamento de shell
-   e logs de cabeçalhos durante qualquer operação autenticada.
-   [Manual de autenticação da CLI](https://cli.github.com/manual/gh_auth_login)
-
-| Operação | Credencial e responsabilidade |
-| --- | --- |
-| Git em fork e abertura de PR | Use a conta autorizada no fork. A escrita na branch do repositório principal, quando necessária, cabe ao proprietário. |
-| Milestones, Issues, labels, sub-issues e dependências | Credencial limitada a `jhow-043/pour-soi` com `Issues: write`. Valide os escopos no terminal autorizado. |
-| Project privado | Sessão com acesso ao Project. Para a CLI, o proprietário pode autorizar `gh auth refresh --hostname github.com --scopes project` na sua própria sessão. |
-| Proteção clássica e acesso administrativo | O proprietário consulta a interface ou usa credencial granular `Administration: read` na sua sessão. A interface administrativa do proprietário trata mudanças autorizadas. |
-| Parecer e decisão de integração | O revisor independente registra o parecer sobre o SHA. O proprietário registra a decisão humana separadamente. A T03 termina na abertura da PR. |
-
-Em leitura, compare a regra pelo ID, a aplicação à branch e a proteção clássica. Rode
-os comandos administrativos na sessão do proprietário. Um `403` é falha de acesso e
-exige registro. O ruleset `main-protection`, ID `29140337`, permanece ativo e prevalecem
-todos os controles efetivos encontrados.
+O proprietário faz a prévia autenticada no Windows nativo, com versões
+verificadas de Bash, Perl, jq e gh. O Bash usado nessa etapa deve chamar o `gh`
+do Windows, com seu cofre local. Se essa combinação estiver indisponível, registre
+o bloqueio da prévia autenticada e trate os pré-requisitos no Windows. Rode apenas
+a cópia dos scripts já inspecionada e aprovada para essa sessão.
 
 ```bash
-repo=jhow-043/pour-soi
-gh api "repos/$repo/rulesets/29140337" --jq '{id, name, enforcement, conditions, rules, bypass_actors}'
-gh api "repos/$repo/rules/branches/main"
-gh api "repos/$repo/branches/main/protection"
-```
-
-O ruleset exige PR, squash e resolução das conversas, bloqueia force push e exclusão
-e aplica histórico linear. A lista de bypass vazia e a exigência de PR são controles
-técnicos. Com zero aprovações obrigatórias no ruleset, a revisão independente e a
-decisão do proprietário pertencem ao fluxo registrado. Confira quem tem capacidade
-de integrar uma PR elegível por meio de permissões de usuário, app e credenciais.
-O `Contents: write` pode permitir a operação de merge via API se as regras e o acesso
-do ator permitirem. Restrinja o uso de credenciais por etapa e registre eventuais
-capacidades mais amplas como limitações. [Permissões de PR e merge](https://docs.github.com/en/rest/pulls/pulls)
-
-Faça testes de push direto e de merge com duas identidades somente em repositório
-isolado autorizado, com dados fictícios e controles equivalentes. Compare os SHAs
-antes e depois das negativas e registre a resposta da plataforma. Na `main` real,
-a verificação usa leitura da API. Workflows, checks, segredos de qualquer ambiente
-e runners de PRs não confiáveis ficam na validação da
-[T18](M00-BACKLOG.md#m00-t18--f004) conforme o [ADR-007](../adr/007-entrega-e-implantacao.md).
-
-## Importação inicial no GitHub
-
-O executante recebe a worktree da T03. Gere o manifesto local e compare a prévia com a
-API antes de gravar. Rode um lote por vez. Guarde somente a prévia sanitizada, os
-links e o resumo das operações. Em caso de erro, preserve as entidades existentes e
-refaça a prévia para retomar pelos IDs. Um limite da plataforma pode interromper o
-lote com alterações parciais já confirmadas. Respeite o tempo indicado pela API.
-
-Para usar uma credencial granular de curta duração, o titular pode disponibilizá-la
-como `GH_TOKEN` somente aos comandos do lote, em terminal próprio e isolado. Retire-a
-da sessão após o uso. Mantenha a sessão de Projects e o acesso administrativo fora
-desse contexto. Credenciais ficam fora dos arquivos, logs e argumentos dos comandos.
-
-```bash
-perl scripts/m00-github-manifest.pl > /tmp/pour-soi-m00-manifest.json
-bash scripts/m00-github-issues.sh public-preview  # API pública
-bash scripts/m00-github-issues.sh preview         # sessão autenticada
-bash scripts/m00-github-issues.sh apply
+perl scripts/m00-github-manifest.pl
 bash scripts/m00-github-issues.sh preview
+bash scripts/m00-github-project.sh 3 preview
 ```
 
-A operação inicial espera 9 milestones, 75 Issues, 51 vínculos pai–filho, 63 dependências
-nativas e 4 novos labels. O lote fecha as Issues T01 e T02 com motivo `completed` e
-preserva as demais. A segunda prévia deve ter zero operações pendentes para o lote.
-Os IDs no título identificam Issues existentes. O importador consulta os bloqueadores
-de todos os épicos, features e tarefas do manifesto. Colisões de ID, outros pais e
-dependências excedentes ou duplicadas bloqueiam o lote antes de qualquer gravação.
-O importador só edita o bloco de dependências no corpo das tarefas preexistentes.
-Gere a listagem verificável de
-ID, número e URL em leitura após o lote.
+Os dois comandos `preview` devem indicar zero operações pendentes após a importação.
+Compare 9 milestones, 75 Issues, 51 vínculos de pai–filho e 63 dependências com o
+manifesto. Os importadores bloqueiam bloqueadores excedentes antes de gravar e
+preservam estados já atribuídos. O Project nº 3 é privado e vinculado ao repositório.
+Confira os campos de planejamento e as visualizações **Quadro M00** e **Roadmap**.
+O proprietário atualiza estados operacionais e aplica um lote somente após
+conferir a prévia, quando a mudança estiver autorizada. Em caso de falha, refaça a
+prévia e retome pelos IDs existentes. Os testes com fixtures rodam no Debian com
+`bash tests/m00-github-importers.sh`.
+
+Referências públicas para evidência do inventário podem ser extraídas em leitura.
 
 ```bash
 gh api --paginate 'repos/jhow-043/pour-soi/issues?state=all&per_page=100' \
@@ -153,73 +176,3 @@ gh api --paginate 'repos/jhow-043/pour-soi/issues?state=all&per_page=100' \
     | (.title | capture("^\\[(?<id>[^]]+)\\]").id) as $id
     | [$id, .number, .html_url] | @tsv' | sort
 ```
-
-## Configuração do Project
-
-1. Liste os Projects de `jhow-043` e confirme o quadro do Pour-soi. Reutilize um quadro
-   correspondente inequívoco. Se ausente, crie um Project v2 privado chamado **Pour-soi**
-   na conta proprietária. Vincule-o ao repositório e preserve as permissões existentes.
-2. Em **Settings → Fields**, configure `Status` com `Backlog`, `Ready`, `In Progress`,
-   `Review`, `Validation`, `Done` e `Blocked`. Adicione `ID` e `Especialização` como
-   texto, `Prioridade` como seleção única `P0`–`P3`, `Complexidade` com `C1`–`C4` e
-   `Risco` com `R1`–`R4`. Use os campos nativos de milestone, labels e responsável.
-   Configure **Quadro M00** como quadro com colunas por `Status` e filtro
-   `milestone:"M00 · Fundação de engenharia"`. Configure **Roadmap** como tabela
-   agrupada por milestone. Preserve o WIP de duas
-   implementações independentes, uma revisão simultânea e um milestone ativo.
-3. Antes de importar, confirme as transições automáticas do Project. A promoção para
-   `Ready` depende da DoR e de todas as dependências concluídas. A revisão da PR da T03
-   usa `Review` quando aberta. Ao preparar o quadro, T01/T02 ficam em `Done`.
-
-```bash
-gh project list --owner jhow-043
-gh project link NUMERO_DO_PROJECT --owner jhow-043 --repo jhow-043/pour-soi
-bash scripts/m00-github-project.sh NUMERO_DO_PROJECT preview
-bash scripts/m00-github-project.sh NUMERO_DO_PROJECT apply
-bash scripts/m00-github-project.sh NUMERO_DO_PROJECT preview
-```
-
-O importador de itens espera as 75 Issues e os campos já configurados. Ele preenche
-os campos ausentes e usa o manifesto para inicializar um `Status` em branco.
-Um `Status` já atribuído é preservado, inclusive `Backlog` após uma devolução
-deliberada e o estado de tarefas históricas. Confira os itens e estados nas duas
-visões e no relatório da API. Após
-a configuração, o proprietário pode retirar o escopo `project` da sessão usada
-só para essa tarefa.
-
-Os testes de regressão dos dois importadores usam fixtures locais e rodam sem
-conexão autenticada. Execute `bash tests/m00-github-importers.sh` no checkout.
-
-## Validação dos templates e entrega
-
-Abra o seletor **New issue** com uma sessão autorizada, selecione **Tarefa de
-engenharia** e confira o prefixo e as seções esperadas sem criar uma Issue de
-ensaio no repositório real. Na comparação da branch, abra o formulário de PR e
-confira o preenchimento com objetivo, contexto, evidências, riscos e os registros
-distintos de revisão e aprovação. Complete a PR com a Issue da T03, o SHA revisável,
-a prévia e o resultado do lote, as regras observadas e os testes efetuados ou
-bloqueados. Examine os registros públicos para evitar dados privados. Abra a PR e
-encaminhe ao proprietário para designação de revisão independente.
-
-Para atualizar uma PR existente a partir de um bundle, o proprietário faz a
-publicação no seu próprio terminal. Confirme a URL de `origin`, o SHA esperado
-no handoff e o conteúdo do bundle. Um avanço remoto desde o início da correção
-exige reconciliação antes de publicar.
-
-```bash
-set -e
-branch=chore/m00-t03
-bundle=/caminho/da/entrega.bundle
-git fetch origin "refs/heads/$branch"
-published=$(git rev-parse FETCH_HEAD)
-git bundle verify "$bundle"
-git fetch "$bundle" "refs/heads/$branch"
-candidate=$(git rev-parse FETCH_HEAD)
-git merge-base --is-ancestor "$published" "$candidate"
-git log --oneline "$published..$candidate"
-git push origin "$candidate:refs/heads/$branch"
-```
-
-O push é um avanço direto da branch da PR existente. A nova revisão deve referenciar
-o SHA publicado e o resultado dos ensaios. O estado operacional segue a decisão
-registrada na Issue e no Project.

@@ -13,5 +13,6 @@
 ## Riscos e aprovação
 
 - Riscos, limitações e pendências
-- Evidência da revisão independente
-- Registro da decisão do proprietário sobre a integração
+- Parecer independente, com autor técnico, SHA revisado e evidências
+- Registro da publicação do parecer pelo proprietário
+- Decisão de integração do proprietário, separada do parecer e vinculada ao SHA

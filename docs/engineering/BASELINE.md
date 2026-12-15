@@ -2,6 +2,7 @@
 
 **Consolidação original:** 09/12/2026, após aprovação dos tratamentos RT-01 a RT-18.
 **Reconciliação documental:** 11/12/2026, na M00-T02.
+**Atualização de governança:** decisão do proprietário de 15/12/2026, na M00-T03.
 **Escopo:** v1.0 do produto. **Autoridade:** proprietário.
 A baseline técnica `foundation-v1.0.0` depende da homologação do M00.
 
@@ -54,11 +55,38 @@ Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer origin
 Os ADRs iniciais registram decisões de origem e indicam onde os detalhes em aberto serão
 definidos e validados.
 
+### Governança GitHub aprovada em 15/12/2026
+
+A RT-09 passa a operar com uma única conta pessoal GitHub, administrada pelo
+proprietário no Windows. Implementador e revisor atuam no Debian WSL em sessões e
+clones independentes, sem acesso a credenciais ou a canais autenticados de escrita
+do proprietário. O proprietário publica branches e registros oficiais, incluindo o
+parecer com autoria técnica e SHA, e autoriza e executa o merge separadamente.
+A revisão independente e as proteções já vigentes da main são obrigatórias.
+
+A RT-07 ganha uma distinção entre Windows administrativo, Debian WSL de
+desenvolvimento e VM Debian adicional de homologação e ensaios. A VM permanece
+obrigatória na T03. Preservar VS Code, ECC e acesso público necessário pelos canais
+que comprovem a separação. Se os controles do WSL inviabilizarem o desenvolvimento,
+apresentar alternativas antes de alterar o ambiente. Mudança de configuração exige
+autorização específica.
+
+| Fontes históricas | Aplicação da decisão |
+|---|---|
+| ACV-003 RNF-022 e RNF-023 | Governança de agentes verificável e ECC no desenvolvimento, sem mudança em runtime. |
+| ACV-005 Q49–Q53 | Isolamento das sessões, custódia da conta e PR por squash. Gates de CI/CD seguem os critérios vigentes. |
+| ACV-006 Q03–Q07, Q17–Q18, Q23–Q25 e Anexo D | Handoff local, clones separados, publicação do parecer pelo proprietário e registro distinto da autorização. |
+| ACV-007 Q17–Q18 e ACV-008 | Homologação por evidências, VM Debian adicional e ensaio de permissões em repositório descartável. Produção segue o plano operacional vigente. |
+
+O [ADR-007](../adr/007-entrega-e-implantacao.md) detalha o efeito sobre entrega e
+implantação. O ADR-003 continua regendo a identidade dentro da aplicação. As cópias
+dos ACVs e o parecer RT original registram suas decisões históricas.
+
 ## 3. Regras invariantes para a execução
 
 - Produto pessoal, cultural, não comercial, somente proprietário escreve análises pessoais, avalia e autoriza publicação; visitante anônimo consulta. Integrações operam apenas nos escopos autorizados; sem IA obrigatória em runtime.
 - Monólito modular: Python/FastAPI, PostgreSQL, SQLAlchemy/Alembic, Next.js/TypeScript, Docker Compose, Nginx; fila PostgreSQL e worker/scheduler. Portas explícitas e domínio independente; evitar abstrações sem valor.
-- SDD, fatias verticais, TDD/BDD quando aplicável, Harness/Context Engineering e avaliação por evidências. WIP inicial: duas implementações independentes, uma revisão; migrations concorrentes proibidas. Git worktree por implementação e ambientes isolados.
+- SDD, fatias verticais, TDD/BDD quando aplicável, Harness/Context Engineering e avaliação por evidências. WIP inicial: duas implementações independentes, uma revisão; migrations concorrentes proibidas. Clones separados entre implementação e revisão, com ambientes isolados.
 - Definition of Ready antes de execução; Definition of Done e Quality Gates antes de merge. Cobertura de núcleo ≥80% com testes reais; 100% dos requisitos obrigatórios validados na release; zero S1/S2 e vulnerabilidades críticas conhecidas; não reduzir controles para aprovar mudanças. Nenhuma validação não executada conta como aprovada.
 - Código, comentários e commits em inglês; interface e documentação em português. Revisão independente e autorização humana. Proteger `main`; CI/CD sem segredos para PRs não confiáveis; publicação de artefato homologado por digest, com autorização do proprietário.
 - Preservar identidade artística, WCAG 2.2 AA e controles aplicáveis ASVS nível 2; direitos e procedência de mídias. Sem ativos culturais substitutos gerados. Alterações estruturais e direção artística dependem de autorização.

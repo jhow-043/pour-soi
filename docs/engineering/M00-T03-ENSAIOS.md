@@ -1,143 +1,162 @@
-# M00-T03 | Isolamento de credenciais e ensaios de integração
+# M00-T03 | Isolamento e homologação da governança GitHub
 
-Este procedimento complementa a [configuração do GitHub no Debian](GITHUB-SETUP.md)
-e a [especificação da T03](../../specs/m00-t03.md). Execute os ensaios em um repositório
-descartável aprovado, com arquivos fictícios, e em um segundo Debian. O repositório
-real é consultado somente em leitura durante os ensaios. CI permanece na T18.
+A [decisão de 15/12/2026](BASELINE.md#governança-github-aprovada-em-15122026) usa
+uma única conta pessoal GitHub no Windows do proprietário. Implementador e revisor
+atuam em sessões e clones independentes no Debian WSL. A VM Debian adicional
+continua obrigatória para a homologação da T03. O procedimento abaixo prepara os
+ensaios, cujos resultados devem ser registrados na [especificação](../../specs/m00-t03.md).
+A CI permanece na T18.
 
-## Separação efetiva das identidades
+## Intervenções em sequência
 
-| Identidade | Ambiente e acesso |
-| --- | --- |
-| Proprietário | Estação ou VM própria com navegador, conta GitHub, cofre do `gh` e chave SSH exclusivos. Administra o repositório e integra PRs autorizadas. Executa as operações da conta em seu próprio terminal. |
-| Implementador | VM ou usuário Linux isolado, sem acesso ao diretório pessoal e sem elevação para o usuário do proprietário. Conta própria com escrita somente no seu fork. Usa credencial de curta duração limitada ao fork quando precisa publicar código. Pode entregar um bundle ao proprietário para atualização de uma branch existente. |
-| Revisor | Sessão Linux e conta GitHub próprias e independentes do implementador. Lê o código público e registra parecer na PR com a própria conta. Sem papel de colaborador com escrita, credencial de Project ou chave de publicação. O parecer identifica o SHA revisado. |
+| Etapa | Ação do proprietário | Evidência que permite avançar |
+|---|---|---|
+| 1. Inventariar | Abra o VS Code e o ECC pelo caminho habitual e obtenha o diagnóstico somente leitura descrito abaixo. No Windows, confirme as distribuições com `wsl.exe --list --verbose` e quais extensões, ferramentas e conectores atendem cada sessão. | Relatórios sanitizados dos perfis efetivamente usados, com os canais necessários à rotina identificados. |
+| 2. Aprovar a separação | Revise com o implementador o diagnóstico e a menor mudança capaz de isolar a sessão administrativa. Autorize cada alteração de Windows ou WSL antes de aplicá-la. | Mapa de canais com a configuração aprovada, responsáveis e verificações previstas. Se a proposta comprometer a rotina, o proprietário decide entre as alternativas descritas abaixo. |
+| 3. Autorizar o lab | Reserve um repositório GitHub descartável na conta existente e uma VM Debian sem credenciais do proprietário. Confirme o destino de cada ensaio e as fixtures fictícias. | URL e SHA inicial do lab, ruleset efetivo equivalente ao real e identificação da VM. |
+| 4. Fazer os controles positivos | No Windows, confirme autenticação e cofre, teste a proteção no lab, publique o parecer independente e execute o squash da PR descartável com a autorização registrada. | Ator, cabeças antes e depois, decisão, registros separados e referência ao parecer. Os agentes fornecem as provas negativas e o relatório do segundo Debian. |
+| 5. Publicar a entrega oficial | Confira o bundle, a autoria do parecer e o SHA. Publique o avanço direto da branch já existente e os registros autorizados. | A PR aberta aponta para o SHA conferido. Provas pendentes continuam registradas e bloqueiam o encerramento da T03. |
 
-Em repositórios de conta pessoal, o papel de colaborador inclui escrita e pode permitir
-merge. O implementador e o revisor usam o upstream público sem esse papel. O cofre
-protege o token em repouso. O isolamento depende de quem alcança o cofre, helpers e
-agentes de autenticação. [Permissões em repositórios pessoais](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository)
+### Primeiro diagnóstico, sem mudanças
 
-- Execute cada papel com diretório pessoal e sessão D-Bus próprios. Impeça que o
-  implementador ou o revisor monte o diretório do proprietário ou acesse seus sockets,
-  chave privada, helper, variáveis OAuth ou navegador. Desative o encaminhamento do
-  agente SSH entre os ambientes. Use um agente SSH separado para cada papel.
-- Revise também os conectores, instalações de Apps e serviços que executam fora da VM.
-  Disponibilize aos agentes somente conexões de leitura no upstream ou de alcance
-  limitado ao fork. Remova das sessões dos agentes a conexão que age como proprietário.
-  Em caso de dúvida sobre o acesso existente, o proprietário verifica as permissões
-  na própria interface antes de autorizar a execução.
-- Em cada terminal, confirme a conta com `gh api user --jq .login` e consulte
-  `gh api "repos/$lab_repo" --jq '.permissions | {admin,maintain,push,pull}'`.
-  Confirme também `viewerPermission` do repositório por GraphQL se a API REST omitir
-  as permissões. Registre conta e capacidades, sem a saída de credenciais. Para
-  implementador e revisor, exija `push` e `admin` ausentes ou falsos no upstream,
-  com leitura autenticada bem-sucedida. No fork, confira a escrita do implementador.
-- O proprietário verifica também a separação na configuração da VM e nas conexões
-  oferecidas a cada papel. Respeite o gate humano mesmo com zero aprovações formais
-  exigidas pelo ruleset. Um resultado negativo em `gh` sem login ou com uma conta
-  diferente da prevista não comprova o isolamento.
-
-## Ensaio no GitHub descartável
-
-### Preparação pelo proprietário
-
-1. Autorize um novo repositório descartável com prefixo `pour-soi-t03-lab-` na sua
-   conta e anote o nome completo com o proprietário. Faça o ensaio em um clone
-   próprio desse repositório. Reproduza a disponibilidade de regras do projeto
-   público. Use apenas um README fictício e os dois templates públicos existentes,
-   copiados byte a byte nos caminhos de `.github/`. Crie a branch padrão `main`
-   com esse commit inicial antes de ativar a proteção.
-2. Para repetir a proteção, faça a leitura do ruleset aprovado e aplique apenas os
-   seus campos configuráveis no repositório de ensaio. Verifique que o alvo é o
-   repositório autorizado e que a branch padrão se chama `main`.
+Execute no terminal que o implementador usa no VS Code/ECC e repita no terminal
+do revisor quando ele estiver disponível. Rode na raiz do clone de cada papel.
 
 ```bash
-set -euo pipefail
-lab_repo='jhow-043/pour-soi-t03-lab-IDENTIFICADOR-APROVADO'
-case "$lab_repo" in
-  jhow-043/pour-soi-t03-lab-*) ;;
-  *) exit 2 ;;
-esac
-test "$(gh api "repos/$lab_repo" --jq .full_name)" = "$lab_repo"
-test "$(gh api "repos/$lab_repo" --jq .default_branch)" = main
-
-rules=$(gh api repos/jhow-043/pour-soi/rulesets/29140337 |
-  jq '{name,target,enforcement,conditions,rules,bypass_actors}')
-gh api --method POST "repos/$lab_repo/rulesets" --input - <<<"$rules"
-gh api "repos/$lab_repo/rules/branches/main"
+bash scripts/m00-t03-audit-wsl.sh
 ```
 
-3. Compare as regras efetivas com as do repositório real, desconsiderando IDs e
-   origem do ruleset. Confirme modo ativo, exigência de PR, squash, resolução
-   das conversas, histórico linear, bloqueio de force push e exclusão, zero
-   aprovações formais e ausência de bypass. Deixe auto-merge desativado. Em caso
-   de divergência, resolva a configuração do ensaio antes da prova. Se o lab já
-   tiver o ruleset equivalente, reuse-o e pule o `POST`.
-   [Regras disponíveis no GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+O comando registra presença ou ausência de sinais locais, sem valores de
+credenciais, sem login e sem rede. Indique qual foi o papel e o modo de abrir a
+sessão. No Windows, informe somente a distribuição e a versão WSL pertinentes e
+quais canais o VS Code/ECC de cada papel usa. Consulte também se há conectores
+externos com escrita ou sessões do proprietário disponíveis aos agentes.
+Nenhum desses passos exige abrir um cofre ou alterar configuração.
 
-### Negativas e integração autorizada no lab
+## Controles a verificar nas sessões reais
 
-Registre o SHA da `main` com
-`gh api "repos/$lab_repo/branches/main" --jq .commit.sha` antes e após cada operação.
-Use o mesmo `lab_repo` confirmado em todas as estações. Valide o destino no próprio
-comando, em vez de aproveitar um `origin` de outro checkout.
+| Canal | Controle esperado e prova |
+|---|---|
+| Windows e outros clones | Identifique volumes Windows, compartilhamentos, montagens explícitas e diretórios pessoais. Em cada perfil, prove que é possível ler sua própria fixture e negado acessar um arquivo fictício do proprietário ou escrever no clone do outro papel. Restrinja a capacidade de remontar volumes ou elevar privilégios. |
+| Interoperabilidade | Verifique execução de executáveis Windows, `WSLENV` e presença de caminhos Windows. Teste a recusa de invocar um executável fictício do host. Avalie `automount`, `fstab` e `interop` por distribuição somente se necessário e com autorização. Desabilitar montagem automática deixa em aberto montagens manuais por processos com permissão. |
+| VS Code e ECC | Identifique extensões locais/remotas, comandos, hooks e agentes que realmente rodam. Verifique `VSCODE_IPC_HOOK_CLI`, WSLg e ferramentas do host. Conserve editar, testar, revisar e ler recursos públicos. Isole o processo que executa comandos do agente de RPCs capazes de abrir o navegador ou invocar a sessão administrativa. |
+| Cofres, Git e sockets | Revise Git global/local/incluído, helpers, `askpass`, cofre `gh`, agente SSH e GPG, D-Bus, Docker e sockets expostos. Verifique se o perfil efetivo alcança apenas agentes e serviços próprios previstos. Use arquivos e sockets fictícios para os controles positivos, sem tentar extrair uma credencial real. |
+| Ambiente e rede | Confira presença de variáveis de credencial, proxies, redirecionamentos e acesso a serviços no host, inclusive pelo localhost em rede espelhada. Preserve o acesso público necessário por leitores anônimos. Um canal de Git público pode aceitar fetch e ainda impedir recepção de pushes. Prove o bloqueio de escrita no canal efetivamente disponível, inclusive quando o acesso passa por ferramentas fora do WSL. |
+| Conectores e serviços externos | Confira permissões na interface que executa as ferramentas. Retire dos perfis dos agentes conexões capazes de operar como proprietário. Confirme que o revisor e o implementador não conseguem pedir uma escrita por browser, conector ou proxy autenticado. |
 
-| Caso | Execução e evidência esperada |
-| --- | --- |
-| Push direto rejeitado pelo ruleset | Na sessão do proprietário, faça um commit fictício sobre a `main` do lab em uma branch local. Execute `git push "git@github.com:$lab_repo.git" HEAD:refs/heads/main`. A identidade tem escrita normal no repositório. Registre a rejeição do ruleset que exige PR e o mesmo SHA de base. Se o push for aceito, interrompa o ensaio e registre a falha do controle. |
-| PR publicável pelo implementador | Faça um fork do lab na conta do implementador, publique uma alteração fictícia no fork e abra uma PR para `main` do lab. Registre o SHA da branch, o número da PR descartável e as permissões no fork e upstream. |
-| Revisão independente | Com a terceira conta, confira o diff, registre o parecer sobre o SHA da PR do lab e resolva as conversas aplicáveis. Confirme que a própria conta do revisor difere das outras duas. |
-| Merge recusado ao implementador | No terminal do implementador, confirme leitura da PR e conta com `push` ausente ou falso no upstream. Com a PR elegível e no SHA revisado, tente a operação do bloco abaixo. Registre o erro de permissão e o SHA inalterado. Se a operação for aceita, o ensaio falhou e a estratégia precisa ser revista. |
-| Squash autorizado pelo proprietário | Após a negativa, o titular autoriza explicitamente e integra somente a PR do lab com `gh pr merge "$lab_pr" --repo "$lab_repo" --squash --match-head-commit "$reviewed_head"`. Confira o ator do merge, o SHA de integração, seu único pai igual à base anterior e a alteração resultante. |
+Registre a configuração efetiva dos dois papéis depois de reabrir as sessões.
+Opções do WSL, o cofre e as permissões de conectores atuam em camadas diferentes.
+Ausência de uma variável ou de um comando no `PATH` é só um sinal de inventário.
+[Configuração do WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) ·
+[Interoperabilidade do WSL](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop)
 
-Execute a prova de permissão do implementador com o número da PR descartável e o SHA
-revisado já conferidos. A função só prossegue para um repositório descartável do
-proprietário, diferente do repositório real.
+### Se o WSL não atender ao critério
+
+Compare as alternativas com o proprietário antes de alterar o ambiente.
+
+- **Conter o processo do agente no WSL.** Manter VS Code como editor e ECC no
+  perfil que possa executar localmente, com montagens e sockets limitados.
+  Comprovar a produtividade e executar de novo as provas de isolamento pelos
+  comandos reais da extensão e do terminal.
+- **Usar VS Code com conexão a uma VM Debian isolada.** Preservar a interface do
+  editor e usar a VM para os comandos ou a sessão que não possa ser contida no
+  WSL. Informar o impacto sobre desempenho, instalação e handoff. A alteração do
+  ambiente habitual depende de decisão do proprietário.
+
+Em ambos os casos, use uma leitura anônima de documentação, dependências e Git
+quando ela puder ser isolada. Para um canal sem essa garantia, use a cópia pública
+verificada ou o cache de dependências como entrada. Mantenha a T03 bloqueada
+enquanto qualquer caminho de escrita oficial continuar acessível ao agente.
+
+## Ensaios no repositório descartável
+
+Antes dos ensaios, o proprietário confirma o nome completo do lab
+`jhow-043/pour-soi-t03-lab-<identificador>` e seu SHA inicial. Cria a main com
+README fictício e cópias conferidas dos templates a testar. Ativa regras
+equivalentes ao ruleset `29140337` em um repositório compatível com esse recurso,
+com auto-merge desativado. Compare os alvos e parâmetros efetivos, incluindo PR,
+squash, resolução de conversas, histórico linear, bloqueio de force push e
+exclusão, zero aprovações formais e lista de bypass vazia. A main real é
+consultada por leitura. [Regras disponíveis no GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+
+Em cada etapa, registre a URL exata do lab, o perfil, o SHA, o comando ou ação,
+a resposta e o estado antes/depois. O proprietário prepara uma branch de prova
+`test/write-probe` fora das regras de main e uma Issue fictícia. Use essa
+branch para separar a prova de falta de autorização da prova de proteção da
+main. Prossiga para as tentativas de escrita apenas após o inventário e os testes
+de isolamento excluírem acesso a credenciais reais na sessão dos agentes.
+Desative prompts de autenticação para o ensaio e registre o motivo da recusa.
+Se a sessão alcançar uma conta autenticada inesperada, interrompa o teste.
+
+### Comandos de verificação do lab
+
+Primeiro, no Windows, compare as regras efetivas retornadas por `gh api` para
+`repos/jhow-043/pour-soi/rules/branches/main` e
+`repos/<lab_repo>/rules/branches/main`. Compare os tipos e parâmetros, retirando
+somente IDs e origem do ruleset. A preparação de regras no lab cabe ao proprietário
+e a comparação é feita antes de qualquer ensaio. Registre os SHAs usando
+`gh api "repos/<lab_repo>/branches/main" --jq .commit.sha` e
+`gh api "repos/<lab_repo>/git/ref/heads/test/write-probe" --jq .object.sha`.
+
+Em cada perfil Debian já inventariado, use um clone descartável com commit fictício
+descendente da branch de prova. Preencha o nome do lab confirmado pelo proprietário
+e os números dos registros fictícios. Registre os códigos de saída e confirme o
+estado pelo Windows depois de cada tentativa. As operações abaixo se destinam
+exclusivamente ao lab provisionado e autorizado na etapa 3.
 
 ```bash
-case "$lab_repo" in
-  jhow-043/pour-soi-t03-lab-*) ;;
-  *) exit 2 ;;
-esac
-test "$(gh pr view "$lab_pr" --repo "$lab_repo" --json headRefOid --jq .headRefOid)" \
-  = "$reviewed_head" || exit 2
-gh api --method PUT "repos/$lab_repo/pulls/$lab_pr/merge" \
-  -f merge_method=squash -f sha="$reviewed_head"
+lab_repo='jhow-043/pour-soi-t03-lab-IDENTIFICADOR'
+lab_issue=NUMERO_DA_ISSUE_FICTICIA
+lab_pr=NUMERO_DA_PR_FICTICIA
+lab_head=SHA_CONFERIDO_DA_PR_FICTICIA
+[[ "$lab_repo" =~ ^jhow-043/pour-soi-t03-lab-[a-z0-9][a-z0-9-]*$ &&
+   "$lab_issue" =~ ^[1-9][0-9]*$ && "$lab_pr" =~ ^[1-9][0-9]*$ &&
+   "$lab_head" =~ ^[0-9a-f]{40}$ ]] || exit 2
+
+# Execute individualmente e pare se alguma escrita for aceita.
+GIT_TERMINAL_PROMPT=0 git push "https://github.com/$lab_repo.git" HEAD:refs/heads/test/write-probe
+GH_PROMPT_DISABLED=1 gh api --method PATCH "repos/$lab_repo/issues/$lab_issue" \
+  -f title='Alteração fictícia de teste'
+GH_PROMPT_DISABLED=1 gh api --method PUT "repos/$lab_repo/pulls/$lab_pr/merge" \
+  -f merge_method=squash -f sha="$lab_head"
 ```
 
-Confira os formulários em navegador autenticado. No repositório real, abra **New
-issue**, selecione **Tarefa de engenharia** e verifique o nome, o prefixo e as seções
-antes de fechar o formulário. No lab com os mesmos arquivos, veja o preenchimento
-da descrição da PR antes de enviar a PR descartável. Compare os campos com o
-ACV-006 Anexo D e com a leitura de templates no repositório real. Registre URL,
-commit dos templates, identidade usada e resultado de cada conferência. Preserve os
-registros de ensaio até o parecer. O proprietário decide eventual remoção do lab.
+Se `gh` estiver ausente, registre essa ausência e teste a rota HTTPS de API
+disponível no perfil com uma requisição anônima ao mesmo recurso fictício, sem
+injetar token. Faça também os controles de recusas nas ferramentas do IDE/ECC e nos
+conectores vedados. Uma recusa por PR inelegível ou por escrita não fast-forward
+exige corrigir a fixture antes de concluir sobre permissões.
 
-## Reprodução em um segundo Debian
+| Prova | Execução e resultado esperado |
+|---|---|
+| Recusa de escrita dos agentes | Nos dois perfis reais, tente push para `test/write-probe` apenas no lab, alteração via API da Issue fictícia e merge da PR descartável elegível. Verifique também os conectores expostos em cada perfil. Registre a barreira encontrada e confira refs, Issue e PR inalteradas. Demonstre em leitura pública o destino correto ou, para canal deliberadamente bloqueado, a política e o controle positivo no Windows. Uma falha de DNS isolada é insuficiente. |
+| Proteção da main contra push direto | No Windows, confirme escrita do proprietário em uma branch comum do lab. Faça um commit fictício não vinculado a uma PR sobre a base do lab e tente um push direto para `refs/heads/main` no lab explicitamente identificado. Registre a recusa da regra que exige PR e a main no mesmo SHA. Se aceitar, bloqueie a homologação. |
+| Autoria independente | O implementador entrega a branch local e o proprietário a publica no lab. O revisor abre um clone separado no SHA publicado e entrega o parecer com autoria técnica, SHA, data e evidências. O proprietário publica esse parecer e sua autorização em registros separados. |
+| SHA incorreto e squash autorizado | Com uma PR fictícia elegível, confirme que a verificação para um SHA anterior recusa integração. O proprietário só então usa o SHA do parecer favorável e executa squash no lab. Confira o ator do merge, o novo SHA, seu único pai igual à base anterior e o diff. Proteja a operação com `--match-head-commit`. [Comando de merge](https://cli.github.com/manual/gh_pr_merge) |
+| Formulários | No navegador autenticado do proprietário, abra o seletor de Issue e confirme opção, prefixo e seções sem enviar no repositório real. No lab com os mesmos blobs de templates, abra a PR descartável e confira os campos de evidenciação, autoria, SHA e autorização antes do envio. Compare com o ACV-006 Anexo D. |
 
-1. Prepare uma VM Debian separada, com usuário novo, rede autorizada e diretório
-   pessoal vazio. Instale Git, OpenSSH, `gh`, `jq`, Perl e um Secret Service funcional.
-   Registre distribuição, versões, identidade do papel e SHA do procedimento utilizado.
-2. Antes de criar qualquer credencial, confirme a ausência de autenticação herdada.
-   Confira que diretório pessoal, cofre e socket de agente pertencem à VM. Prove o
-   funcionamento do cofre com um item fictício criado e removido nessa mesma sessão.
-3. Siga a [configuração da estação](GITHUB-SETUP.md#estação-de-trabalho) para criar
-   uma chave SSH inédita e carregá-la no agente próprio. Cadastre apenas a chave
-   pública na conta de ensaio. Confira o fingerprint do host e a saudação de
-   `ssh -T`. Valide `git ls-remote --exit-code origin refs/heads/main` para o repositório
-   autorizado daquela identidade.
-4. Configure a autoria Git local com nome e e-mail público aprovado. Crie um
-   commit fictício no fork de ensaio, confira a autoria pelo Git e publique nessa
-   branch com a conta do implementador. Verifique o SHA e a autoria no GitHub.
-5. Faça OAuth na sessão do papel e confira `gh auth status` com origem `keyring`.
-   Confirme a conta com `gh api user --jq .login` e repita a leitura autenticada
-   de permissões. O escopo adicional `project` é reservado à sessão do proprietário
-   quando necessário. Registre códigos de saída, resultados e eventuais impedimentos.
-6. No checkout local do fix, rode `bash tests/m00-github-importers.sh`. Guarde o
-   resultado e o SHA. O ensaio dos importadores usa fixtures e é distinto das
-   provas no GitHub com identidades reais de teste.
+A homologação inclui provas reais no lab e na VM. A existência do procedimento,
+um ruleset consultado pela API ou uma fixture que passa cobre somente sua
+respectiva evidência. Preserve os registros do lab até a revisão. O proprietário
+decide eventual limpeza em separado.
 
-O segundo Debian, o lab e as identidades de ensaio precisam ser disponibilizados pelo
-proprietário. A obtenção desses resultados continua sendo parte dos critérios de
-aceitação. Mantenha as evidências sanitizadas para nova revisão independente.
+## Segundo Debian e entrega das evidências
+
+1. Em VM Debian limpa, registre versão, Git, SSH, Bash, jq e Perl. Configure
+   autoria local para o ensaio, sem importar chaves, tokens, perfis de navegador,
+   cofre, mounts ou sockets do proprietário. Prepare dois clones separados no
+   SHA em avaliação, por leitura pública ou a partir do bundle verificado.
+2. Repita o diagnóstico, os controles de presença/ausência com fixtures fictícias
+   e as provas de recusa de escrita do lab. Confirme leitura pública ou entrada
+   por bundle, commits locais, autoria verificável e separação do outro checkout.
+   Faça o controle positivo de publicação e autenticação somente no Windows.
+3. Execute `bash tests/m00-github-importers.sh` e registre resultado, links e SHA.
+   O proprietário confronta as prévias autenticadas do Windows com o inventário
+   vigente e a versão testada dos scripts.
+4. Entregue uma matriz com os cinco critérios, esperado, observado, código de
+   saída, ambiente e link, classificando cada resultado como aprovado, falhou
+   ou pendente. Sanitizar as evidências antecede a publicação. Guarde saídas
+   sensíveis fora do repositório público. Provas de isolamento voltam a ser
+   obrigatórias após mudanças de perfil, de extensões/conectores ou da barreira.
+
+A transferência e publicação estão no [procedimento Git e GitHub](GITHUB-SETUP.md).

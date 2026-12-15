@@ -36,7 +36,7 @@
         "M00-T02"
       ],
       "classification": "P1 C2/R3",
-      "acceptance": "Quadro, templates e regra de integração demonstrados; plano verificado.",
+      "acceptance": "Inventário, templates, isolamento no WSL e segundo Debian, proteção da main e integração do proprietário demonstrados conforme T03-CA-01–05.",
       "status": "in_review",
       "supplements": []
     },
