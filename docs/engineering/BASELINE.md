@@ -72,12 +72,17 @@ O [backlog consolidado](M00-BACKLOG.md) e o [grafo JSON](M00-DAG.json) preservam
 os complementos ACV-007/008. Esta reconciliação parte do histórico Git e das PRs localizadas.
 A configuração de Issues e Projects pertence à T03. Cada tarefa exige DoR e evidências próprias.
 
+O acompanhamento operacional usa o Project privado Pour-soi nº 3 e os
+[milestones do repositório](https://github.com/jhow-043/pour-soi/milestones).
+A [especificação da T03](../../specs/m00-t03.md) registra a verificação do inventário,
+das proteções e dos templates.
+
 | Marco | Estado e evidência |
 |---|---|
 | Cópias técnicas | Oito ACVs, baseline, parecer transversal, backlog e DAG integrados na [PR #1](https://github.com/jhow-043/pour-soi/pull/1). |
 | Governança | Constituição e [AGENTS.md](../../AGENTS.md) integrados na [PR #2](https://github.com/jhow-043/pour-soi/pull/2). |
 | M00-T01 | Concluída. Estrutura do monorepo, ignore, modelos básicos e [especificação](../../specs/m00-t01.md) integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3), com a [revisão independente dos quatro critérios](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996). |
-| M00-T02 | Em revisão. A [especificação](../../specs/m00-t02.md) vincula os ADRs iniciais e os modelos de qualidade e operação. A T03 reconciliará o estado para concluída após confirmar a integração e seus registros de revisão e aprovação. |
+| M00-T02 | Concluída. [Especificação](../../specs/m00-t02.md), [parecer independente final](https://github.com/jhow-043/pour-soi/pull/4#issuecomment-7634101153) e [integração pelo proprietário na PR #4](https://github.com/jhow-043/pour-soi/pull/4). |
 
 A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
 não contém registros de revisão independente ou de aprovação separada da integração.
