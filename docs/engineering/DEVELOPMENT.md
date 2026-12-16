@@ -70,7 +70,7 @@ Também verifica versão errada, inventário inesperado e parâmetros de conexã
 localmente. O comando Ansible `check` lê o inventário, valida sintaxe e lista o alvo sem
 conexão ao convidado. Nenhum desses testes requer Docker, acesso SSH ou uma VM.
 
-## Ensaio pendente no computador pessoal
+## Homologação no computador pessoal
 
 Use uma VM Debian Stable descartável, com `/usr/bin/python3`, pacote de certificados CA,
 SSH habilitado e um usuário de laboratório sem privilégios, com chave dedicada ao ensaio.
@@ -84,14 +84,19 @@ escrevê-los no repositório. O playbook prepara apenas o diretório privado de 
 ```bash
 bash scripts/toolchain.sh setup
 bash scripts/ansible-base.sh check linux-lab
-bash scripts/ansible-base.sh apply linux-lab "$LAB_IP" "$LAB_USER"
-bash scripts/ansible-base.sh apply linux-lab "$LAB_IP" "$LAB_USER"
+ANSIBLE_SSH_TRANSFER_METHOD=piped bash scripts/ansible-base.sh apply linux-lab "$LAB_IP" "$LAB_USER"
+ANSIBLE_SSH_TRANSFER_METHOD=piped bash scripts/ansible-base.sh apply linux-lab "$LAB_IP" "$LAB_USER"
 ```
+
+Use `piped` nas duas aplicações para reproduzir a homologação. A variável seleciona
+a transferência de arquivos pelo plugin SSH somente durante cada comando. O ajuste
+resolveu a falha inicial de transferência e preservou a verificação da chave do host.
+[Parâmetro `ssh_transfer_method` do Ansible](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/ssh_connection.html#parameter-ssh_transfer_method).
 
 O alias `linux-lab` é o único alvo aceito. As duas aplicações usam a mesma VM e a mesma
 configuração. Na segunda, registre `changed=0`, `failed=0` e `unreachable=0`. Registre também
 o acesso e os pré-requisitos conferidos e anexe os resultados ao parecer independente.
-O teste de VM da T04 permanece pendente até existir essa evidência.
+[Resultado da homologação da T04](../../specs/m00-t04.md#registro-de-homologação).
 
 | Responsável | Evidência exigida pelo ACV-008 Anexo A |
 | --- | --- |
