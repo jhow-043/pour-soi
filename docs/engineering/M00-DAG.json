@@ -49,7 +49,7 @@
       ],
       "classification": "P1 C2/R2",
       "acceptance": "Instalação repetível; lockfiles sem deriva.",
-      "status": "planned",
+      "status": "completed",
       "supplements": [
         "ACV-008 Anexo A: Fixar Ansible e pré-requisitos; roles base, hardening, Docker, firewall, caminhos persistentes; teste em VM descartável, segunda execução idempotente."
       ]

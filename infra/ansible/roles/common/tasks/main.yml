@@ -1,0 +1,30 @@
+---
+- name: Verify a Linux target and unprivileged lab user
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] == 'Linux'
+      - ansible_facts['user_uid'] | int != 0
+      - ansible_facts['python_version'] is version('3.9', '>=')
+      - ansible_facts['python_version'] is version('3.16', '<')
+    fail_msg: Use a disposable Linux guest with Python 3.9–3.15 and an unprivileged user.
+
+- name: Inspect the Debian-compatible trust bundle
+  ansible.builtin.stat:
+    path: /etc/ssl/certs/ca-certificates.crt
+    follow: true
+    get_checksum: false
+  register: common_ca_bundle
+
+- name: Verify the system trust bundle is readable by the lab user
+  ansible.builtin.assert:
+    that:
+      - common_ca_bundle.stat.isreg | default(false)
+      - common_ca_bundle.stat.readable | default(false)
+    fail_msg: The guest needs a readable system CA bundle at /etc/ssl/certs/ca-certificates.crt.
+
+- name: Prepare a private scratch directory for lab checks
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.cache/pour-soi-lab"
+    state: directory
+    mode: '0700'
+    follow: false

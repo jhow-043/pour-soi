@@ -1,0 +1,7 @@
+---
+- name: Prepare the Linux lab baseline
+  hosts: lab
+  gather_facts: true
+  become: false
+  roles:
+    - common
