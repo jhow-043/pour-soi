@@ -48,9 +48,12 @@ proteção da main e integração do proprietário demonstrados conforme T03-CA-
 
 Fixar runtimes, uv/pnpm, lockfiles e pré-requisitos Linux. DevOps.
 
-**Estado:** Planejada. **Classe:** P1 C2/R2. **Dependências:** M00-T01.
+**Estado:** Concluída. **Classe:** P1 C2/R2. **Dependências:** M00-T01.
 
 **Aceitação mínima:** Instalação repetível; lockfiles sem deriva.
+
+[Registro de homologação](../../specs/m00-t04.md#registro-de-homologação) ·
+[Issue #56](https://github.com/jhow-043/pour-soi/issues/56).
 
 - ACV-008 Anexo A: Fixar Ansible e pré-requisitos; roles base, hardening, Docker, firewall, caminhos persistentes; teste em VM descartável, segunda execução idempotente.
 

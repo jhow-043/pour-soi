@@ -8,4 +8,5 @@ Projeto em preparação da fundação de engenharia (M00). A implementação fun
 
 ## Desenvolvimento
 
-O projeto será desenvolvido de forma incremental, orientado a especificações, testes e revisão de código. As instruções de configuração e contribuição serão adicionadas após a revisão da documentação técnica.
+O projeto será desenvolvido de forma incremental, orientado a especificações, testes e revisão de código.
+A preparação local da toolchain está descrita no [guia de desenvolvimento](docs/engineering/DEVELOPMENT.md).

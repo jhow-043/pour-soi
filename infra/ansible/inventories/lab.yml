@@ -1,0 +1,15 @@
+---
+all:
+  children:
+    lab:
+      vars:
+        ansible_ssh_host_key_checking: true
+        ansible_ssh_args: -o BatchMode=yes -o StrictHostKeyChecking=yes -o ControlPath=none
+        ansible_ssh_common_args: ''
+        ansible_ssh_extra_args: ''
+        ansible_ssh_executable: ssh
+      hosts:
+        linux-lab:
+          ansible_host: 192.0.2.1
+          ansible_user: lab
+          ansible_connection: ssh
