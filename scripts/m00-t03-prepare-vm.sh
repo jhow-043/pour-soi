@@ -4,6 +4,7 @@ umask 077
 
 roles=(poursoi-impl poursoi-review)
 account_label='Pour-soi M00-T03 lab'
+lab_home=/home
 branch=chore/m00-t03
 ref=refs/heads/$branch
 
@@ -98,34 +99,40 @@ private_dir() {
 }
 
 check_account() {
-    local user=$1 record name uid gid label home shell status policy
+    local user=$1 mode=${2:-verify} record name uid gid label home shell status policy
     record=$(getent -s files passwd "$user") || fail "Missing local lab account: $user."
     IFS=: read -r name _ uid gid label home shell <<<"$record"
     [[ $name == "$user" && $uid -ge 1000 && $gid -ge 1000 &&
-        $label == "$account_label" && $home == "/home/$user" && $shell == /bin/bash ]] ||
+        $label == "$account_label" && $home == "$lab_home/$user" && $shell == /bin/bash ]] ||
         fail "Unexpected local account settings for $user."
     [[ $(id -Gn "$user") == "$user" ]] || fail "Unexpected group membership for $user."
     status=$(passwd -S "$user")
     [[ $status == "$user L "* ]] || fail "The password for $user must remain locked."
     if command -v sudo >/dev/null; then
-        if policy=$(LC_ALL=C sudo -n -l -U "$user" 2>&1); then
+        local sudo_status=0 denial="^User $user is not allowed to run sudo on [[:alnum:]_.-]+\.$"
+        policy=$(LC_ALL=C sudo -n -l -U "$user" 2>&1) || sudo_status=$?
+        if [[ $policy == *"User $user may run the following commands"* ]]; then
             fail "A sudo rule applies to $user."
         fi
-        [[ $policy == *"User $user is not allowed to run sudo"* ]] ||
+        # Debian can return success after printing an explicit denial for the listed user.
+        [[ $sudo_status -le 1 && $policy =~ $denial ]] ||
             fail "Could not verify sudo denial for $user."
+    fi
+    if [[ $mode == prepare && ! -e $home && ! -L $home ]]; then
+        install -d -m 700 -o "$user" -g "$user" -- "$home"
     fi
     private_dir "$home" "$user"
 }
 
 ensure_account() {
-    local user=$1 skeleton=$2 home=/home/$1
+    local user=$1 skeleton=$2 home=$lab_home/$1
     if ! getent passwd "$user" >/dev/null; then
         [[ ! -e $home && ! -L $home ]] || fail "Refusing to adopt an existing home: $home."
         ! getent group "$user" >/dev/null || fail "Refusing to adopt an existing group: $user."
         useradd --create-home --home-dir "$home" --shell /bin/bash --user-group \
             --comment "$account_label" --skel "$skeleton" --key HOME_MODE=0700 "$user"
     fi
-    check_account "$user"
+    check_account "$user" prepare
     if [[ ! -e $home/work && ! -L $home/work ]]; then
         as_role "$user" install -d -m 700 -- "$home/work"
     fi
@@ -133,7 +140,7 @@ ensure_account() {
 }
 
 ensure_clone() {
-    local user=$1 bundle=$2 commit=$3 workspace=/home/$1/work
+    local user=$1 bundle=$2 commit=$3 workspace=$lab_home/$1/work
     local clone=$workspace/pour-soi
     if [[ ! -e $clone && ! -L $clone ]]; then
         as_role "$user" bash -c '
@@ -153,8 +160,22 @@ ensure_clone() {
     fi
     private_dir "$clone" "$user"
     private_dir "$clone/.git" "$user"
-    as_role "$user" git -C "$clone" merge-base --is-ancestor "$commit" HEAD ||
-        fail "The clone for $user does not descend from the supplied commit. Inspect it manually."
+    if ! as_role "$user" git -C "$clone" merge-base --is-ancestor "$commit" HEAD 2>/dev/null; then
+        local candidate_ref=refs/pour-soi/candidates/$commit
+        if ! as_role "$user" git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null; then
+            as_role "$user" git -C "$clone" -c protocol.allow=never -c protocol.file.allow=always \
+                fetch --no-tags --no-write-fetch-head --no-auto-maintenance \
+                --no-recurse-submodules "$bundle" "$ref"
+        fi
+        as_role "$user" git -C "$clone" merge-base "$commit" HEAD >/dev/null ||
+            fail "The clone for $user has no common history with the supplied commit."
+        if [[ $(as_role "$user" git -C "$clone" rev-parse --verify --quiet "$candidate_ref") != \
+            "$commit" ]]; then
+            as_role "$user" git -C "$clone" update-ref "$candidate_ref" "$commit" ''
+        fi
+        printf 'Preserved the checkout for %s. Candidate available at %s.\n' \
+            "$user" "$candidate_ref"
+    fi
 }
 
 verify_roles() {
@@ -163,7 +184,7 @@ verify_roles() {
     [[ $(id -g "${roles[0]}") != "$(id -g "${roles[1]}")" ]] || fail 'Role GIDs must differ.'
     for user in "${roles[@]}"; do
         check_account "$user"
-        home=/home/$user
+        home=$lab_home/$user
         private_dir "$home/work" "$user"
         private_dir "$home/work/pour-soi" "$user"
         private_dir "$home/work/pour-soi/.git" "$user"
@@ -171,8 +192,8 @@ verify_roles() {
         as_role "$user" test -w "$home/work/pour-soi"
         for peer in "${roles[@]}"; do
             [[ $peer != "$user" ]] || continue
-            if as_role "$user" test -r "/home/$peer/work/pour-soi/.git/config" ||
-                as_role "$user" test -w "/home/$peer/work/pour-soi"; then
+            if as_role "$user" test -r "$lab_home/$peer/work/pour-soi/.git/config" ||
+                as_role "$user" test -w "$lab_home/$peer/work/pour-soi"; then
                 fail "Cross-role access from $user to $peer."
             fi
         done
@@ -184,7 +205,7 @@ session_check() {
     local user var path key
     user=$(id -un)
     [[ $user == "${roles[0]}" || $user == "${roles[1]}" ]] || fail 'Use a lab account.'
-    [[ ${HOME:-} == "/home/$user" ]] || fail 'Unexpected home in this session.'
+    [[ ${HOME:-} == "$lab_home/$user" ]] || fail 'Unexpected home in this session.'
     for var in GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GH_CONFIG_DIR \
         SSH_AUTH_SOCK SSH_AGENT_PID GPG_AGENT_INFO GNUPGHOME WSL_INTEROP WSLENV \
         DOCKER_HOST GIT_ASKPASS SSH_ASKPASS \
@@ -252,7 +273,7 @@ main() {
     cp -- "$2" "$bundle_stage/candidate.bundle"
     check_hash "$bundle_stage/candidate.bundle" "$3"
     if [[ $mode == prepare ]]; then
-        [[ ! -L /home && $(stat -c '%u:%a' /home) =~ ^0:(711|755)$ ]] ||
+        [[ ! -L $lab_home && $(stat -c '%u:%a' "$lab_home") =~ ^0:(711|755)$ ]] ||
             fail 'Expected an administrator-owned /home directory.'
         [[ ! -L /run/pour-soi-t03 ]] || fail 'Unexpected preparation lock directory.'
         install -d -m 700 /run/pour-soi-t03
@@ -272,4 +293,6 @@ main() {
     verify_roles
 }
 
-main "$@"
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    main "$@"
+fi
