@@ -36,7 +36,7 @@ Configurar Projects, Issues, milestones e proteções. DevOps.
 
 **Estado:** Em correção após revisão independente. **Classe:** P1 C2/R3. **Dependências:** M00-T01, M00-T02.
 
-**Aceitação mínima:** Inventário, templates, isolamento no WSL e segundo Debian,
+**Aceitação mínima:** Inventário, templates, VM Debian reproduzível e isolada do WSL administrativo,
 proteção da main e integração do proprietário demonstrados conforme T03-CA-01–05.
 
 [Especificação da T03](../../specs/m00-t03.md) ·

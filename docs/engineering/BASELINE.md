@@ -2,7 +2,7 @@
 
 **Consolidação original:** 09/12/2026, após aprovação dos tratamentos RT-01 a RT-18.
 **Reconciliação documental:** 11/12/2026, na M00-T02.
-**Atualização de governança:** decisão do proprietário de 15/12/2026, na M00-T03.
+**Atualização de governança:** revisão aprovada pelo proprietário em 18/12/2026, na M00-T03.
 **Escopo:** v1.0 do produto. **Autoridade:** proprietário.
 A baseline técnica `foundation-v1.0.0` depende da homologação do M00.
 
@@ -55,28 +55,26 @@ Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer origin
 Os ADRs iniciais registram decisões de origem e indicam onde os detalhes em aberto serão
 definidos e validados.
 
-### Governança GitHub aprovada em 15/12/2026
+### Governança GitHub revisada em 18/12/2026
 
-A RT-09 passa a operar com uma única conta pessoal GitHub, administrada pelo
-proprietário no Windows. Implementador e revisor atuam no Debian WSL em sessões e
-clones independentes, sem acesso a credenciais ou a canais autenticados de escrita
-do proprietário. O proprietário publica branches e registros oficiais, incluindo o
+A RT-09 opera com uma única conta pessoal GitHub. O proprietário concentra as
+operações autenticadas em sua sessão exclusiva no Debian WSL. Implementador e revisor
+atuam na VM Debian com usuários, sessões e clones independentes, usando canais públicos
+e o handoff de artefatos conferidos. O proprietário publica branches e registros oficiais, incluindo o
 parecer com autoria técnica e SHA, e autoriza e executa o merge separadamente.
 A revisão independente e as proteções já vigentes da main são obrigatórias.
 
-A RT-07 ganha uma distinção entre Windows administrativo, Debian WSL de
-desenvolvimento e VM Debian adicional de homologação e ensaios. A VM permanece
-obrigatória na T03. Preservar VS Code, ECC e acesso público necessário pelos canais
-que comprovem a separação. Se os controles do WSL inviabilizarem o desenvolvimento,
-apresentar alternativas antes de alterar o ambiente. Mudança de configuração exige
-autorização específica.
+A RT-07 distingue o Debian WSL administrativo da VM Debian de implementação, revisão
+independente e homologação. A VM deve ser reproduzível em outro computador a partir de
+um Debian limpo e do pacote da T03. Preservar VS Code, ECC e acesso público por canais
+que comprovem a separação. Mudanças de configuração do host exigem autorização específica.
 
 | Fontes históricas | Aplicação da decisão |
 |---|---|
 | ACV-003 RNF-022 e RNF-023 | Governança de agentes verificável e ECC no desenvolvimento, sem mudança em runtime. |
 | ACV-005 Q49–Q53 | Isolamento das sessões, custódia da conta e PR por squash. Gates de CI/CD seguem os critérios vigentes. |
 | ACV-006 Q03–Q07, Q17–Q18, Q23–Q25 e Anexo D | Handoff local, clones separados, publicação do parecer pelo proprietário e registro distinto da autorização. |
-| ACV-007 Q17–Q18 e ACV-008 | Homologação por evidências, VM Debian adicional e ensaio de permissões em repositório descartável. Produção segue o plano operacional vigente. |
+| ACV-007 Q17–Q18 e ACV-008 | Homologação por evidências, reprodução em Debian limpo e ensaio de permissões em repositório descartável. Produção segue o plano operacional vigente. |
 
 O [ADR-007](../adr/007-entrega-e-implantacao.md) detalha o efeito sobre entrega e
 implantação. O ADR-003 continua regendo a identidade dentro da aplicação. As cópias

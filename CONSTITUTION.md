@@ -1,6 +1,6 @@
 # Constituição de engenharia do Pour-soi
 
-**Versão:** 1.1.0 | **Decisão de governança:** aprovada pelo proprietário em 15/12/2026.
+**Versão:** 1.2.0 | **Revisão de governança:** aprovada pelo proprietário em 18/12/2026.
 A homologação dos controles segue na M00-T03. A versão 1.0.0 foi integrada pela
 [PR #2](https://github.com/jhow-043/pour-soi/pull/2).
 
@@ -28,12 +28,13 @@ Testes devem demonstrar comportamentos reais e detectar defeitos: sucesso, falha
 
 O repositório é público; credenciais, dados reais, originais privados, evidências sensíveis e backups não são. Aplicar privilégio mínimo, isolamento por ambiente, autorização no backend e controles ASVS nível 2 aplicáveis. Nenhum segredo de produção em PRs não confiáveis ou acesso de agentes ao Docker Socket de produção. Proteger IDs públicos contra reutilização inclusive após restauração; preservar histórico e integridade transacional, revogar exposição de conteúdo oculto na infraestrutura controlada e coordenar backup de banco e mídias. Backups 3-2-1 são objetivo operacional, com RPO de 24 h e RTO de 4 h a comprovar. Operações destrutivas, restauração de dados reais e gastos dependem de autorização humana.
 
-Uma única conta pessoal GitHub pertence ao proprietário. A sessão administrativa fica
-no Windows. Os agentes desenvolvem em Debian WSL, com barreiras verificáveis contra
-acesso à autenticação do proprietário por arquivos, processos, sockets, integrações
-ou conectores. O acesso público necessário ao desenvolvimento é preservado pelos
-canais compatíveis com essa separação. A VM Debian adicional serve à homologação e
-aos ensaios. A configuração precisa ser comprovada antes de ser considerada efetiva.
+Uma única conta pessoal GitHub pertence ao proprietário. As operações autenticadas
+ficam na sessão exclusiva do proprietário no Debian WSL. Implementação, revisão
+independente e homologação são realizadas em VM Debian, com usuários, sessões e
+clones distintos para implementador e revisor. Os perfis da VM usam canais públicos
+e têm barreiras verificáveis contra acesso à autenticação do proprietário por
+arquivos, processos, sockets, integrações ou conectores. O handoff transporta
+artefatos e evidências conferidos. A configuração depende de comprovação efetiva.
 
 ## VII. Expressão artística e acessibilidade
 

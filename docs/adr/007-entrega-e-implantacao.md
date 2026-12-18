@@ -24,15 +24,14 @@ controle de acesso, autorização humana e recuperação demonstrada.
 O registro de entrega deve ligar commit, digests, ambiente, gates e autorização.
 Os controles de branch, CI e CD precisam de demonstração no contexto do projeto.
 
-## Complemento aprovado em 15/12/2026
+## Complemento revisado em 18/12/2026
 
-A única conta pessoal GitHub fica sob controle do proprietário no Windows. Os
-agentes trabalham em Debian WSL, em sessões e clones separados, com acesso
-verificado apenas aos canais necessários ao desenvolvimento e à leitura pública.
-Uma VM Debian adicional atende à homologação e aos ensaios. VS Code e ECC
-continuam no fluxo quando seus canais respeitam a separação. Se o WSL não atender
-ao critério sem comprometer o desenvolvimento, apresentar alternativas ao
-proprietário antes de alterar o ambiente.
+A única conta pessoal GitHub fica sob controle do proprietário no Debian WSL, em
+sessão exclusiva para operações autenticadas. A VM Debian atende à implementação,
+revisão independente e homologação com usuários, sessões e clones separados.
+VS Code e ECC continuam no fluxo quando seus canais respeitam essa separação. O
+provisionamento da VM usa o pacote e o procedimento de ensaio da T03, reaproveitando
+a toolchain e a role `common` da T04.
 
 O proprietário recebe bundles e pareceres, publica a branch e os registros
 oficiais, atribui o parecer ao revisor e ao SHA correspondente e decide e executa

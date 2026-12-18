@@ -1,43 +1,32 @@
 # Configuração do Git e GitHub
 
-A [decisão de governança](BASELINE.md#governança-github-aprovada-em-15122026)
-reserva a operação autenticada do GitHub ao proprietário no Windows. O
-[procedimento de isolamento e ensaios](M00-T03-ENSAIOS.md) organiza o diagnóstico,
-as autorizações específicas e a homologação da T03.
+A [decisão de governança](BASELINE.md#governança-github-revisada-em-18122026)
+reserva as operações autenticadas do GitHub ao proprietário no Debian WSL.
+A VM Debian atende à implementação, revisão independente e homologação.
+Consulte o [guia de preparação da VM](M00-T03-VM.md) e o
+[procedimento de ensaios](M00-T03-ENSAIOS.md).
 
-## Windows do proprietário
+## Sessão exclusiva do proprietário no Debian WSL
 
-- Use Git, OpenSSH, `gh` e navegador nativos do Windows no perfil do proprietário.
-  Registre as versões e a conta. Use a identidade local aprovada e o e-mail
-  `noreply` informado pelo GitHub. Um commit local pode ter autoria diferente da
-  conta que publica o commit no GitHub.
-- Mantenha a chave SSH privada com frase secreta e o cofre do GitHub CLI no Windows.
-  Ao cadastrar uma chave, envie apenas a chave pública. Confirme o fingerprint
-  oficial do host e a conta retornada por `ssh -T git@github.com`. A saudação correta
-  pode vir com código de saída 1. A autenticação SSH e o protocolo Git são
-  verificados no terminal nativo do proprietário.
-  [Fingerprints oficiais](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) ·
-  [Teste de conexão SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
-- Na sessão própria, use `gh auth login --hostname github.com --git-protocol ssh --web`
-  e confira `gh auth status --hostname github.com` e `gh api user --jq .login`.
-  Confirme a origem segura da credencial antes de prosseguir. Se o `gh` registrar
-  fallback em `hosts.yml`, interrompa e trate o credenciamento recém-criado na
-  própria sessão, preservando as demais entradas. Autorize `project` somente
-  quando a operação exigir. Retenha só a informação de conta, origem e escopos.
+- Use Git, OpenSSH e `gh` do WSL, em sessão reservada ao proprietário. Registre
+  versões, conta e origem da credencial. Mantenha a chave SSH privada com frase
+  secreta e o token do `gh` em armazenamento seguro do proprietário no WSL.
+  Confira o fingerprint oficial do host antes de `ssh -T git@github.com`.
+  O GitHub pode confirmar a conta e retornar código 1.
+  [Fingerprints oficiais](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+- Na sessão exclusiva, o proprietário usa `gh auth login --hostname github.com --git-protocol ssh --web`
+  quando necessário e confere `gh auth status --hostname github.com` e `gh api user --jq .login`.
+  Se houver fallback para armazenamento em arquivo, trate a origem da credencial antes
+  de prosseguir. Autorize o escopo `project` quando a operação exigir.
   [Manual de autenticação](https://cli.github.com/manual/gh_auth_login)
-- As conexões de GitHub do proprietário, seu navegador e os helpers de Git ficam
-  fora dos perfis de desenvolvimento e revisão. Verifique também conectores e
-  serviços executados fora do WSL. Se um login, helper ou conector anterior permitir
-  acesso pelos agentes, o proprietário trata esse alcance como impedimento e decide
-  sobre a retirada ou revogação pontual antes de habilitar o perfil. O Git
-  Credential Manager pode compartilhar o
-  cofre do Windows com o WSL quando configurado como helper desse ambiente.
-  [Git e credenciais no WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-git)
+- Mantenha o cofre, o navegador autenticado, helpers, agentes SSH, proxies e conectores
+  de escrita fora dos perfis da VM. Confira também os conectores que executam fora dela.
+  O [inventário WSL](../../scripts/m00-t03-audit-wsl.sh) registra sinais locais sem logins
+  ou valores de credenciais. Execute-o na sessão do proprietário quando necessário.
 
-No clone administrativo, confira a autoria e os destinos. Os comandos de escrita
-no GitHub apresentados neste documento são reservados ao proprietário no Windows.
+No clone administrativo, o proprietário confere autoria, destino e regras aplicadas.
 
-```powershell
+```bash
 git remote -v
 git config --local user.name 'NOME CONFIRMADO'
 git config --local user.email 'ENDEREÇO NOREPLY CONFIRMADO'
@@ -48,109 +37,75 @@ gh api 'repos/jhow-043/pour-soi/rules/branches/main'
 gh api 'repos/jhow-043/pour-soi/branches/main/protection'
 ```
 
-Registre se a proteção clássica existe ou qual código HTTP foi retornado. A prova
-da proteção efetiva inclui o ruleset ativo, as regras aplicáveis e o SHA,
-independentemente da presença de uma regra clássica.
+Registre o SHA da main, o ruleset e as regras efetivas. Registre também a presença
+da proteção clássica ou seu código HTTP.
 
-## Desenvolvimento e revisão em Debian WSL
+## Implementação e revisão na VM Debian
 
-- Use clones Linux separados para a implementação e a revisão, com diretórios
-  `.git`, sessões, ambiente de execução e evidências independentes. Worktrees são
-  permitidas dentro do clone de um mesmo papel. Use branches curtas e configure a
-  identidade local do autor. O revisor recebe o SHA e os critérios e verifica a
-  correspondência em seu próprio checkout.
-- Preserve VS Code e ECC no uso diário. Valide os canais disponíveis no perfil
-  real, inclusive extensões locais e remotas, comandos e hooks do ECC, IDE IPC
-  e conectores. O agente pode editar, testar e ler o que é público por canais
-  aprovados. O cofre, os helpers do Windows e as sessões administrativas ficam
-  fora de seu alcance. A instalação e a fixação de versões do ECC continuam no
-  escopo previsto para a T24. [Desenvolvimento com VS Code no WSL](https://code.visualstudio.com/docs/remote/wsl)
-- Preserve documentação e downloads públicos e o clone/fetch público onde o
-  perfil permite leitura sem autenticação, sem proxy autenticado e sem acesso
-  ao host Windows. Se o canal não separar leitura e escrita (por exemplo,
-  o Git pode usar `POST` para fetch), use o leitor público disponível ou
-  entregue o checkout ou cache verificado por bundle. Um bloqueio por método
-  HTTP sozinho não caracteriza os canais permitidos de Git. A escolha de uma
-  barreira que prejudique a rotina exige avaliação com o proprietário.
+Cada papel usa sua conta Linux, sessão e clone, com autoria Git local e evidências
+próprias. Worktrees permanecem no clone do respectivo papel. O revisor recebe o SHA,
+os critérios e as evidências para conferência independente.
 
-O [diagnóstico de WSL](../../scripts/m00-t03-audit-wsl.sh) identifica sinais de
-integração e de configuração sem chamar logins, helpers ou executáveis do Windows.
-Ele é um inventário. A aceitação depende também dos ensaios positivos e negativos
-nos perfis reais.
+Use canais verificados de leitura pública e downloads. Extensões, VS Code, ECC,
+serviços, proxies e conectores devem respeitar o limite entre VM e sessão
+administrativa. A fixação do ECC e de seus hooks permanece na T24. A autenticação
+do GitHub é exclusiva do proprietário.
 
 ## Transferência de bundle e parecer
 
-1. No WSL, o implementador prepara um bundle com a ref da branch e a base
-   acordada. Inclua no handoff a tarefa, PR existente, base, SHA de destino, ref,
-   hashes SHA-256 dos arquivos e testes ou impedimentos. O revisor produz um
-   parecer separado em Markdown, com identificação da sessão, data, SHA,
-   conclusão e referências às evidências. Confira antes da entrega se os
-   arquivos contêm só material apto à revisão. [Git bundle](https://git-scm.com/docs/git-bundle)
-2. Use uma pasta de entrega no disco Linux do agente com arquivos regulares
-   `.bundle` e `.md`. A partir do Windows, o proprietário copia explicitamente
-   esses arquivos pela pasta WSL selecionada, como
-   `\\wsl.localhost\<distribuição>\home\<usuário>\entrega`, ou por um canal local
-   aprovado com a mesma direção de transferência. Separe a pasta receptora
-   do cofre, dos perfis administrativos e do clone de trabalho. Recuse links,
-   pontos de reanálise e arquivos inesperados. Compare os hashes copiados com
-   o handoff e abra o parecer como texto. Hashes verificam os bytes da entrega.
-3. No clone Windows confiável que contém a base, confira o repositório e o SHA
-   remoto esperado, verifique o bundle, busque somente a ref declarada e inspecione
-   o diff sem fazer checkout ou executar os arquivos recebidos. A publicação
-   posterior é uma operação distinta do proprietário. Se a branch remota
-   avançou ou o SHA divergir do handoff, interrompa e reconcilie.
+1. Na VM, o implementador prepara o bundle e o handoff com a tarefa, PR, base,
+   SHA de destino, ref, hashes SHA-256 e resultados. O revisor entrega um parecer
+   Markdown com autoria técnica, data, SHA, conclusão e evidências.
+2. O proprietário recebe apenas os arquivos regulares identificados por um canal
+   local aprovado. Uma mídia temporária de leitura é uma opção de entrada na VM.
+   Confira os hashes, mantenha a recepção fora do cofre e abra o parecer como texto.
+3. No Debian WSL, em seu clone administrativo, o proprietário confere as refs e
+   recebe apenas a ref do bundle declarada no handoff. A publicação e o squash
+   oficial são decisões próprias do proprietário. Divergência de SHA ou avanço da
+   branch remota exige nova conferência.
 
 ```bash
-# WSL, após verificar a base e a branch do handoff.
+# VM, na branch do implementador.
+git bundle create entrega-t03.bundle refs/heads/chore/m00-t03
+git bundle verify entrega-t03.bundle
+sha256sum entrega-t03.bundle
+```
+
+```bash
+# Clone administrativo do proprietário no WSL. Preencha conforme o handoff.
+ref=refs/heads/chore/m00-t03
 base=SHA_PUBLICADO_VERIFICADO
-branch=chore/m00-t03
-git merge-base --is-ancestor "$base" "refs/heads/$branch" &&
-  git bundle create entrega-t03.bundle "$base..refs/heads/$branch" &&
-  git bundle verify entrega-t03.bundle &&
-  sha256sum entrega-t03.bundle
+expected=SHA_DO_BUNDLE
+bundle=/caminho/conferido/entrega-t03.bundle
+case "$(git remote get-url origin)" in
+    git@github.com:jhow-043/pour-soi.git|https://github.com/jhow-043/pour-soi.git) ;;
+    *) exit 2 ;;
+esac
+case "$(git remote get-url --push origin)" in
+    git@github.com:jhow-043/pour-soi.git|https://github.com/jhow-043/pour-soi.git) ;;
+    *) exit 2 ;;
+esac
+git fetch --no-tags origin "$ref" || exit
+[[ $(git rev-parse FETCH_HEAD) == "$base" ]] || exit 2
+git bundle verify "$bundle" || exit
+git bundle list-heads "$bundle"
+git -c submodule.recurse=false fetch --no-tags "$bundle" "$ref" || exit
+candidate=$(git rev-parse FETCH_HEAD) || exit
+[[ $candidate == "$expected" ]] || exit 2
+git merge-base --is-ancestor "$base" "$candidate" || exit
+git --no-pager diff --no-ext-diff --no-textconv "$base" "$candidate"
 ```
 
-```powershell
-# Windows, no clone administrativo existente. Preencha conforme o handoff.
-$ref = 'refs/heads/chore/m00-t03'
-$base = 'SHA_PUBLICADO_VERIFICADO'
-$expected = 'SHA_DO_BUNDLE'
-$bundle = 'C:\pasta-de-recepcao\entrega-t03.bundle'
-$allowed = @('git@github.com:jhow-043/pour-soi.git', 'https://github.com/jhow-043/pour-soi.git')
-if ((git remote get-url origin) -cnotin $allowed -or
-    (git remote get-url --push origin) -cnotin $allowed) {
-    throw 'O clone aponta para outro repositório'
-}
-Get-FileHash -Algorithm SHA256 -LiteralPath $bundle
-git fetch --no-tags origin $ref
-if ($LASTEXITCODE -ne 0 -or (git rev-parse FETCH_HEAD) -ne $base) {
-    throw 'A branch remota diverge da base do handoff'
-}
-git bundle verify $bundle
-if ($LASTEXITCODE -ne 0) { throw 'Bundle inválido' }
-git bundle list-heads $bundle
-git -c submodule.recurse=false fetch --no-tags $bundle $ref
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao importar a ref declarada' }
-$candidate = git rev-parse FETCH_HEAD
-if ($candidate -ne $expected) { throw 'SHA diferente do handoff' }
-git merge-base --is-ancestor $base $candidate
-if ($LASTEXITCODE -ne 0) { throw 'A entrega exige reconciliação' }
-git -c core.pager=cat diff --no-ext-diff --no-textconv $base $candidate
-```
-
-Depois de conferir hash, ref, diff e permissões, o proprietário pode
-publicar a ref existente por avanço direto com
-`git push origin "$($candidate):$ref"` no PowerShell. Na PR, publique o parecer
-em nome do revisor identificado, com SHA, conclusão e evidências. Registre a
-decisão humana em separado. Um SHA novo exige nova revisão e autorização.
+Depois das conferências e havendo autorização para publicar, o proprietário pode
+usar `git push origin "$candidate:$ref"` para avançar a branch existente. Na PR,
+registra separadamente o parecer atribuído ao revisor e a autorização de integração.
+Um novo SHA exige nova revisão e autorização.
 
 ## Issues, milestones e Project
 
-O proprietário faz a prévia autenticada no Windows nativo, com versões
-verificadas de Bash, Perl, jq e gh. O Bash usado nessa etapa deve chamar o `gh`
-do Windows, com seu cofre local. Se essa combinação estiver indisponível, registre
-o bloqueio da prévia autenticada e trate os pré-requisitos no Windows. Rode apenas
-a cópia dos scripts já inspecionada e aprovada para essa sessão.
+O proprietário faz a prévia autenticada no Debian WSL, com versões
+verificadas de Bash, Perl, jq e gh. Rode apenas a cópia dos scripts inspecionada e
+aprovada para essa sessão exclusiva.
 
 ```bash
 perl scripts/m00-github-manifest.pl
