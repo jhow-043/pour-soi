@@ -64,6 +64,10 @@ sub task_body ($task, $epic_id, $role, $link_root) {
     } elsif ($id eq 'M00-T03') {
         $source .= " · [ADR-007]($link_root/docs/adr/007-entrega-e-implantacao.md)"
             . " · [RT-09]($link_root/docs/engineering/BASELINE.md#2-consolidações-aprovadas)";
+    } elsif ($id eq 'M00-T04') {
+        $source .= " · [Registro de homologação]($link_root/specs/m00-t04.md"
+            . "#registro-de-homologação)"
+            . " · [PR #81](https://github.com/jhow-043/pour-soi/pull/81)";
     }
 
     my $supplements = join '', map { "- $_\n" } $task->{supplements}->@*;
@@ -139,8 +143,11 @@ for my $task ($dag->{tasks}->@*) {
         $feature,
     );
     $issue->{dependencies} = $task->{dependencies};
-    $issue->{status} = 'Done' if $task->{status} eq 'completed';
-    $issue->{status} = 'In Progress' if $id eq 'M00-T03';
+    if ($task->{status} eq 'completed') {
+        $issue->{status} = 'Done';
+    } elsif ($id eq 'M00-T03' && $task->{status} eq 'in_review') {
+        $issue->{status} = 'In Progress';
+    }
     @$issue{qw(priority complexity risk specialization)} = ($priority, $complexity, $risk, $role);
     push @issues, $issue;
 }

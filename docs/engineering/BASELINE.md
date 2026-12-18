@@ -48,7 +48,7 @@ automaticamente pela data de um arquivo.
 | RT-15 | Definir esquema versionado de exportação, importação, IDs, atomicidade e erros; exportação aberta não é backup completo. | Planejar M00/M06, contrato antes de implementar. |
 | RT-16 | Provedores externos são candidatos, não seleção final; validar termos, custos, quotas, direitos e procedência. Restringir importação por URL contra endereços internos. | M00/M06; aprovação e testes antes da integração. |
 | RT-17 | Chrome, Firefox, Edge e Safari no plano; WebKit não substitui teste de Safari real. | M00 matriz; validação efetiva antes da release. |
-| RT-18 | Fixar versões compatíveis de ferramentas, runtimes e ECC; validar hooks, CI, Ansible, agentes. | M00-T04/T24 e tarefas correlatas; nada é considerado instalado. |
+| RT-18 | Fixar versões compatíveis de ferramentas, runtimes e ECC; validar hooks, CI, Ansible, agentes. | Toolchain e base Ansible homologadas no ambiente de ensaio da T04. ECC, hooks e CI seguem nas tarefas responsáveis. |
 
 Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer original
 [REVIEW-RT-v0.1.md](REVIEW-RT-v0.1.md) preserva referências, justificativas e o estado de sua data.
@@ -111,6 +111,7 @@ das proteções e dos templates.
 | Governança | Constituição e [AGENTS.md](../../AGENTS.md) integrados na [PR #2](https://github.com/jhow-043/pour-soi/pull/2). |
 | M00-T01 | Concluída. Estrutura do monorepo, ignore, modelos básicos e [especificação](../../specs/m00-t01.md) integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3), com a [revisão independente dos quatro critérios](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996). |
 | M00-T02 | Concluída. [Especificação](../../specs/m00-t02.md), [parecer independente final](https://github.com/jhow-043/pour-soi/pull/4#issuecomment-7634101153) e [integração pelo proprietário na PR #4](https://github.com/jhow-043/pour-soi/pull/4). |
+| M00-T04 | Concluída. [Registro de homologação](../../specs/m00-t04.md#registro-de-homologação) e [integração na PR #81](https://github.com/jhow-043/pour-soi/pull/81). |
 
 A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
 não contém registros de revisão independente ou de aprovação separada da integração.
@@ -119,9 +120,10 @@ não contém registros de revisão independente ou de aprovação separada da in
 
 Não publicar originais Word, protótipo, imagens, credenciais, backups, topologia real, relatórios sensíveis ou dados culturais privados sem revisão e autorização adequadas. Esta versão é textual; a referência artística original deve permanecer disponível ao proprietário e aos agentes autorizados. Antes da publicação, revisar as cópias e direitos de ativos. Não há promessa de anonimato: o repositório público tem autoria e histórico visíveis.
 
-As versões exatas de dependências, configuração GitHub, contratos de API e demais contratos
-em aberto nos ADRs, infraestrutura definitiva, domínio, custos, destino externo de backup,
-alertas externos e homologação continuam pendentes. Os
+As versões da toolchain inicial constam no [guia de desenvolvimento](DEVELOPMENT.md).
+A homologação da governança GitHub, o versionamento das futuras dependências da aplicação,
+os contratos de API e demais contratos em aberto nos ADRs, a infraestrutura definitiva,
+o domínio, os custos, o destino externo de backup e os alertas externos seguem pendentes. Os
 [modelos de qualidade](../quality/templates/README.md) e os
 [modelos operacionais](../operations/templates/README.md) aguardam evidências de execução
 das tarefas responsáveis. A entrada no M01 depende da homologação do M00 e da tag técnica

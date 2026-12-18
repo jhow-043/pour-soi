@@ -160,3 +160,30 @@ decide eventual limpeza em separado.
    obrigatórias após mudanças de perfil, de extensões/conectores ou da barreira.
 
 A transferência e publicação estão no [procedimento Git e GitHub](GITHUB-SETUP.md).
+
+## Plano de execução na VM Debian 13 do VirtualBox
+
+| Ordem | Responsável e ação | Evidência e condição de avanço |
+|---|---|---|
+| 1 · Preparar | O proprietário identifica a VM existente e confirma se seu estado serve como Debian limpo para a T03. Se necessário, escolhe um snapshot limpo já disponível ou aprova um clone descartável da VM. Identifica a versão do VirtualBox, revisa a rede e mantém pastas compartilhadas, área de transferência, arrastar e soltar, redirecionamentos e acessos administrativos fora dos perfis de ensaio. Transfere o bundle por canal local aprovado e confere SHA-256 e ref. | Versões do host VirtualBox, convidado e ferramentas; identificação da base da VM; inventário sanitizado das integrações; bundle e SHA conferidos. |
+| 2 · Reproduzir | Implementador e revisor abrem sessões sem privilégios administrativos, com usuários e clones Linux separados na VM, no mesmo SHA de entrega. Registram autoria fictícia com configuração Git local, testam commit em branch de prova, leitura pública pelos canais previstos, acesso à própria fixture e recusa de acesso aos recursos fictícios do outro papel. Repetem a auditoria, os ensaios de barreira após reabrir as sessões e a suíte dos importadores. | CA-01/02 na VM. Registrar também as provas correspondentes nos dois perfis reais do WSL, incluindo o acesso efetivo via VS Code/ECC e conectores. |
+| 3 · Conferir o real | No Windows nativo, o proprietário verifica SSH, `gh`, origem da credencial e ruleset efetivo da main. Confere a Issue #55, os estados da T04, os 75 IDs, 9 milestones, 51 vínculos pai–filho, 63 bloqueios, campos e visões. Executa as duas prévias autenticadas e compara com o inventário. Abre o seletor de Issue e confere o template da branch padrão contra o Anexo D. | CA-01 a CA-04 no ambiente administrativo. Registro dos SHAs e regras, das prévias e da inspeção visual. Qualquer divergência volta para avaliação antes de aplicar um lote. |
+| 4 · Ensaiar no lab | Mediante autorização do proprietário, use somente o lab descartável e as fixtures da seção anterior. Confirme a equivalência das regras, a elegibilidade da PR fictícia e os estados iniciais. Nos dois perfis reais do WSL e nos da VM, execute as provas negativas de push, escrita de API e merge. O proprietário confirma refs e registros após cada tentativa, demonstra publicação em branch comum e rejeição de push autenticado à main. Instale no lab os blobs dos dois templates do candidato e confira o seletor de Issue e o preenchimento da PR. | CA-03/04. Recusas atribuídas ao controle observado, ramo comum gravável pelo proprietário, main preservada, formulários conferidos. Pare se um perfil de agente conseguir escrever. |
+| 5 · Revisar e autorizar | O revisor entrega parecer independente do lab, com autoria técnica, SHA, conclusão e evidências. O proprietário publica o parecer atribuído e registra a decisão separadamente. Prova recusa por SHA divergente e só então efetua o squash autorizado do SHA certo, verificando ator, pai, árvore e diff. O revisor também avalia o SHA do bundle da T03 em clone separado e entrega parecer próprio para a PR #80. | CA-05 e revisão da entrega oficial. Registre parecer, autorização, cabeça da PR e base observada separadamente. |
+| 6 · Registrar a homologação | O proprietário avalia a matriz CA-01 a CA-05, a revisão do candidato e os resultados de regressão. A publicação, o squash oficial e o fechamento da Issue #55 seguem decisões próprias do proprietário. Após integração autorizada, ele confirma os templates publicados na branch padrão e reconcilia backlog, DAG, Issue e Project com as evidências. | Vincular o SHA avaliado, as referências sanitizadas e a decisão do proprietário. Qualquer critério sem prova continua pendente. |
+
+### Pontos para decisão do proprietário
+
+- Autorizar o uso da VM, o canal de transferência e o lab, com nome, visibilidade compatível
+  com rulesets, fixtures e regras aprovadas. Se a VM já tiver sido usada, registrar a origem
+  do snapshot ou clone que fornece a base limpa.
+- Se os perfis efetivos do WSL falharem, aprovar ajustes pontuais por perfil ou formalizar a
+  VM como ambiente de execução de um ou dos dois papéis. Mudar o ambiente de trabalho aprovado
+  exige alinhar Constituição, AGENTS, baseline, ADR-007 e critérios da T03. A VM adicional de
+  homologação continua exigida enquanto a decisão vigente se aplicar.
+- Confirmar a sequência de conferência dos templates. A branch padrão real entrega os
+  templates vigentes, o lab demonstra os blobs candidatos e a conferência da versão
+  publicada ocorre depois da integração autorizada.
+- Decidir se a autorização oficial também deve vincular o SHA da base observada. O
+  `--match-head-commit` verifica a cabeça da PR. Se a main avançar, a conferência da base
+  permite ao proprietário decidir se o diff precisa de nova avaliação.

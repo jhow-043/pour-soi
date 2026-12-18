@@ -25,8 +25,15 @@ test_issue_idempotence() {
   jq -e '
     (.milestones|length) == 9 and (.issues|length) == 75 and (.labels|length) == 4
     and (.parents|length) == 51 and ([.dependencies[][]]|length) == 63
-    and ([.issues[] | select(.state_reason == "completed")]|length) == 2
+    and ([.issues[] | select(.state == "closed" and .state_reason == "completed")
+          | .title | split("]")[0][1:]] | sort) == ["M00-T01", "M00-T02", "M00-T04"]
+    and any(.issues[]; (.title | startswith("[M00-T03] ")) and .state == "open")
   ' "$M00_GITHUB_FIXTURE_STATE" >/dev/null || fail 'Issue fixture inventory'
+  jq -e '
+    any(.issues[]; (.title | startswith("[M00-T04] "))
+      and (.body | contains("/specs/m00-t04.md#registro-de-homologação")
+                   and contains("/pull/81")))
+  ' "$M00_GITHUB_FIXTURE_STATE" >/dev/null || fail 'T04 issue lacks qualification or integration'
   cp "$M00_GITHUB_FIXTURE_STATE" "$tmp/issues-before.json"
   bash "$issues" preview >"$tmp/issues-preview" 2>"$tmp/issues.err"
   bash "$issues" apply >"$tmp/issues-reapply" 2>"$tmp/issues.err"
@@ -59,9 +66,13 @@ test_issue_drift() {
 test_project_idempotence() {
   bash "$project" 1 apply >"$tmp/project-first"
   jq -e '
+    def ids_at_status($status):
+      [.items[].fieldValues.nodes
+       | select(any(.[]; .field.name == "Status" and .optionId == $status))
+       | .[] | select(.field.name == "ID") | .value] | sort;
     (.items|length) == 75
-    and ([.items[].fieldValues.nodes[] | select(.optionId == "Done")]|length) == 2
-    and ([.items[].fieldValues.nodes[] | select(.optionId == "In Progress")]|length) == 1
+    and ids_at_status("Done") == ["M00-T01", "M00-T02", "M00-T04"]
+    and ids_at_status("In Progress") == ["M00-T03"]
   ' "$M00_GITHUB_FIXTURE_STATE" >/dev/null || fail 'Initial Project statuses'
   cp "$M00_GITHUB_FIXTURE_STATE" "$tmp/project-before.json"
   bash "$project" 1 preview | jq -e 'length == 0' >/dev/null || fail 'Project preview changed'
