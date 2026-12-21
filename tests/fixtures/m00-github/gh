@@ -1,0 +1,165 @@
+#!/usr/bin/env perl
+use v5.36;
+use utf8;
+use JSON::PP;
+
+my $store = $ENV{M00_GITHUB_FIXTURE_STATE} or die "Fixture state path is required\n";
+my $json = JSON::PP->new->utf8->canonical;
+my $state = {
+    labels => [], milestones => [], issues => [], parents => {}, dependencies => {},
+    items => [], writes => 0,
+};
+if (-f $store) {
+    open my $in, '<:raw', $store or die "$store: $!";
+    $state = $json->decode(do { local $/; <$in> });
+}
+
+sub reply ($value) { say $json->encode($value); exit }
+sub payload () { return $json->decode(do { local $/; <STDIN> }) }
+sub missing () { say STDERR 'gh: Not Found (HTTP 404)'; exit 1 }
+sub issue ($number) {
+    die "Unknown Issue #$number" if $number < 1 || !exists $state->{issues}[$number - 1];
+    return $state->{issues}[$number - 1];
+}
+
+sub persist () {
+    $state->{writes}++;
+    open my $out, '>:raw', $store or die "$store: $!";
+    print {$out} $json->encode($state);
+    close $out or die "$store: $!";
+}
+
+sub project_fields () {
+    my %choices = (
+        Status => [qw(Backlog Ready Review Validation Done Blocked), 'In Progress'],
+        Prioridade => [map { "P$_" } 0 .. 3],
+        Complexidade => [map { "C$_" } 1 .. 4],
+        Risco => [map { "R$_" } 1 .. 4],
+    );
+    return [map {
+        my $name = $_;
+        +{
+            name => $name, id => $name, dataType => exists $choices{$name}
+                ? 'SINGLE_SELECT' : 'TEXT',
+            options => [map { +{name => $_, id => $_} } ($choices{$name} // [])->@*],
+        }
+    } ('ID', 'Especialização', sort keys %choices)];
+}
+
+sub serve_project (@args) {
+    if (grep { $_ eq '--paginate' } @args) {
+        reply({data => {user => {projectV2 => {
+            id => 'fixture-project', title => 'Pour-soi', public => JSON::PP::false,
+            closed => JSON::PP::false, fields => {nodes => project_fields()},
+            items => {nodes => $state->{items}},
+        }}}});
+    }
+    if (grep { $_ eq '--input' } @args) {
+        my $request = payload();
+        die 'Expected a field mutation' unless $request->{query} =~ /updateProjectV2ItemFieldValue/;
+        my $variables = $request->{variables};
+        my ($item) = grep { $_->{id} eq $variables->{item} } $state->{items}->@*;
+        die 'Unexpected Project or item' unless $item && $variables->{project} eq 'fixture-project';
+        my $field = $variables->{field};
+        my @other_fields = grep { $_->{field}{name} ne $field } $item->{fieldValues}{nodes}->@*;
+        $item->{fieldValues}{nodes} = [
+            @other_fields,
+            {
+                field => {name => $field}, value => $variables->{value}{text},
+                optionId => $variables->{value}{singleSelectOptionId},
+            },
+        ];
+        persist();
+        reply({data => {updateProjectV2ItemFieldValue => {projectV2Item => {id => $item->{id}}}}});
+    }
+
+    my ($candidate) = map { s/^issue=//r } grep { /^issue=/ } @args;
+    die 'Expected Project item creation' unless defined $candidate
+        && grep { /addProjectV2ItemById/ } @args;
+    die 'Unknown Project Issue' unless grep { $_->{node_id} eq $candidate } $state->{issues}->@*;
+    die 'Duplicate Project item' if grep { $_->{content}{id} eq $candidate } $state->{items}->@*;
+    my $id = "project-$candidate";
+    push $state->{items}->@*, {
+        id => $id, content => {id => $candidate}, fieldValues => {nodes => []},
+    };
+    persist();
+    reply({data => {addProjectV2ItemById => {item => {id => $id}}}});
+}
+
+sub serve_read ($path) {
+    reply($state->{$path}) if $path =~ /^(labels|milestones|issues)$/;
+    if ($path =~ m{^issues/(\d+)(?:/(.*))?$}) {
+        my ($number, $suffix) = ($1, $2 // '');
+        reply(issue($number)) if $suffix eq '';
+        reply(issue($state->{parents}{$number} // missing())) if $suffix eq 'parent';
+        if ($suffix eq 'dependencies/blocked_by') {
+            reply([map { issue($_) } ($state->{dependencies}{$number} // [])->@*]);
+        }
+    }
+    die "Unexpected read: $path\n";
+}
+
+sub create_record ($path, $body) {
+    if ($path eq 'labels') {
+        die 'Duplicate label' if grep { $_->{name} eq $body->{name} } $state->{labels}->@*;
+        push $state->{labels}->@*, $body;
+    } elsif ($path eq 'milestones') {
+        die 'Duplicate milestone'
+            if grep { $_->{title} eq $body->{title} } $state->{milestones}->@*;
+        $body->{number} = 1 + $state->{milestones}->@*;
+        $body->{state} = 'open';
+        push $state->{milestones}->@*, $body;
+    } elsif ($path eq 'issues') {
+        die 'Duplicate Issue' if grep { $_->{title} eq $body->{title} } $state->{issues}->@*;
+        my $number = 1 + $state->{issues}->@*;
+        $body->{number} = $number;
+        $body->{id} = 5000 + $number;
+        $body->{node_id} = "issue-$number";
+        $body->{state} = 'open';
+        $body->{milestone} = {number => $body->{milestone}};
+        $body->{labels} = [map { +{name => $_} } $body->{labels}->@*];
+        push $state->{issues}->@*, $body;
+    } elsif ($path =~ m{^issues/(\d+)/sub_issues$}) {
+        my ($parent, $child) = ($1, $body->{sub_issue_id} - 5000);
+        issue($parent);
+        issue($child);
+        die 'Duplicate parent' if exists $state->{parents}{$child};
+        $state->{parents}{$child} = $parent;
+    } elsif ($path =~ m{^issues/(\d+)/dependencies/blocked_by$}) {
+        my ($blocked, $blocker) = ($1, $body->{issue_id} - 5000);
+        issue($blocked);
+        issue($blocker);
+        my $dependencies = $state->{dependencies}{$blocked} //= [];
+        die 'Duplicate or self dependency' if $blocked == $blocker
+            || grep { $_ == $blocker } @$dependencies;
+        push @$dependencies, $blocker;
+    } else {
+        die "Unexpected POST: $path\n";
+    }
+}
+
+my @args = @ARGV;
+die "Unexpected gh command: @args\n" unless shift(@args) eq 'api'
+    && shift(@args) eq '--hostname' && shift(@args) eq 'github.com';
+if ($args[0] eq 'graphql') {
+    shift @args;
+    serve_project(@args);
+}
+shift @args if $args[0] eq '--paginate';
+die "Expected an HTTP method: @args\n" unless shift(@args) eq '--method';
+my ($method, $path) = splice @args, 0, 2;
+$path =~ s/\?.*//;
+$path =~ s{^repos/jhow-043/pour-soi/}{} or die "Unexpected repository: $path\n";
+serve_read($path) if $method eq 'GET';
+
+my $body = payload();
+if ($method eq 'POST') {
+    create_record($path, $body);
+} elsif ($method eq 'PATCH' && $path =~ m{^issues/(\d+)$}) {
+    my $issue = issue($1);
+    $issue->{$_} = $body->{$_} for keys %$body;
+} else {
+    die "Unexpected write: $method $path\n";
+}
+persist();
+reply($body);

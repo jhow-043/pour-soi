@@ -29,3 +29,5 @@ title: "[ID] "
 
 - Evidências da DoR e impedimentos
 - Condições da DoD, incluindo revisão independente e aprovação humana
+- Parecer independente, com autor técnico, SHA revisado e publicação pelo proprietário
+- Referência à decisão de integração do proprietário, registrada separadamente na PR

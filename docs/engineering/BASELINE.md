@@ -2,6 +2,7 @@
 
 **Consolidação original:** 09/12/2026, após aprovação dos tratamentos RT-01 a RT-18.
 **Reconciliação documental:** 11/12/2026, na M00-T02.
+**Atualização de governança:** decisão final do proprietário na M00-T03.
 **Escopo:** v1.0 do produto. **Autoridade:** proprietário.
 A baseline técnica `foundation-v1.0.0` depende da homologação do M00.
 
@@ -47,18 +48,43 @@ automaticamente pela data de um arquivo.
 | RT-15 | Definir esquema versionado de exportação, importação, IDs, atomicidade e erros; exportação aberta não é backup completo. | Planejar M00/M06, contrato antes de implementar. |
 | RT-16 | Provedores externos são candidatos, não seleção final; validar termos, custos, quotas, direitos e procedência. Restringir importação por URL contra endereços internos. | M00/M06; aprovação e testes antes da integração. |
 | RT-17 | Chrome, Firefox, Edge e Safari no plano; WebKit não substitui teste de Safari real. | M00 matriz; validação efetiva antes da release. |
-| RT-18 | Fixar versões compatíveis de ferramentas, runtimes e ECC; validar hooks, CI, Ansible, agentes. | M00-T04/T24 e tarefas correlatas; nada é considerado instalado. |
+| RT-18 | Fixar versões compatíveis de ferramentas, runtimes e ECC; validar hooks, CI, Ansible, agentes. | Toolchain e base Ansible homologadas no ambiente de ensaio da T04. ECC, hooks e CI seguem nas tarefas responsáveis. |
 
 Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer original
 [REVIEW-RT-v0.1.md](REVIEW-RT-v0.1.md) preserva referências, justificativas e o estado de sua data.
 Os ADRs iniciais registram decisões de origem e indicam onde os detalhes em aberto serão
 definidos e validados.
 
+### Governança GitHub aprovada no encerramento da M00-T03
+
+A RT-09 opera com uma única conta pessoal GitHub. O proprietário publica e integra
+em sua sessão autenticada no WSL e registra separadamente o parecer, com autoria
+técnica e SHA, e a autorização para o mesmo candidato. Implementador e revisor usam
+sessões e clones independentes. As proteções da main permanecem obrigatórias.
+
+Na preparação local prevista na RT-07, o WSL atende ao desenvolvimento e a VM
+Debian atende aos testes e à homologação. A reprodução da VM está documentada no
+[procedimento da T03](M00-T03-VM.md). VS Code, ECC e acesso público continuam
+disponíveis. O isolamento absoluto do IDE fica fora dos requisitos de encerramento
+da T03, conforme a [decisão e as evidências registradas](../../specs/m00-t03.md).
+Mudanças de configuração do host exigem autorização específica.
+
+| Fontes históricas | Aplicação da decisão |
+|---|---|
+| ACV-003 RNF-022 e RNF-023 | Governança de agentes verificável e ECC no desenvolvimento, sem mudança em runtime. |
+| ACV-005 Q49–Q53 | Isolamento das sessões, custódia da conta e PR por squash. Gates de CI/CD seguem os critérios vigentes. |
+| ACV-006 Q03–Q07, Q17–Q18, Q23–Q25 e Anexo D | Handoff local, clones separados, publicação do parecer pelo proprietário e registro distinto da autorização. |
+| ACV-007 Q17–Q18 e ACV-008 | Homologação por evidências, reprodução em Debian limpo e ensaio de permissões em repositório descartável. Produção segue o plano operacional vigente. |
+
+O [ADR-007](../adr/007-entrega-e-implantacao.md) detalha o efeito sobre entrega e
+implantação. O ADR-003 continua regendo a identidade dentro da aplicação. As cópias
+dos ACVs e o parecer RT original registram suas decisões históricas.
+
 ## 3. Regras invariantes para a execução
 
 - Produto pessoal, cultural, não comercial, somente proprietário escreve análises pessoais, avalia e autoriza publicação; visitante anônimo consulta. Integrações operam apenas nos escopos autorizados; sem IA obrigatória em runtime.
 - Monólito modular: Python/FastAPI, PostgreSQL, SQLAlchemy/Alembic, Next.js/TypeScript, Docker Compose, Nginx; fila PostgreSQL e worker/scheduler. Portas explícitas e domínio independente; evitar abstrações sem valor.
-- SDD, fatias verticais, TDD/BDD quando aplicável, Harness/Context Engineering e avaliação por evidências. WIP inicial: duas implementações independentes, uma revisão; migrations concorrentes proibidas. Git worktree por implementação e ambientes isolados.
+- SDD, fatias verticais, TDD/BDD quando aplicável, Harness/Context Engineering e avaliação por evidências. WIP inicial: duas implementações independentes, uma revisão; migrations concorrentes proibidas. Clones separados entre implementação e revisão, com ambientes isolados.
 - Definition of Ready antes de execução; Definition of Done e Quality Gates antes de merge. Cobertura de núcleo ≥80% com testes reais; 100% dos requisitos obrigatórios validados na release; zero S1/S2 e vulnerabilidades críticas conhecidas; não reduzir controles para aprovar mudanças. Nenhuma validação não executada conta como aprovada.
 - Código, comentários e commits em inglês; interface e documentação em português. Revisão independente e autorização humana. Proteger `main`; CI/CD sem segredos para PRs não confiáveis; publicação de artefato homologado por digest, com autorização do proprietário.
 - Preservar identidade artística, WCAG 2.2 AA e controles aplicáveis ASVS nível 2; direitos e procedência de mídias. Sem ativos culturais substitutos gerados. Alterações estruturais e direção artística dependem de autorização.
@@ -72,23 +98,37 @@ O [backlog consolidado](M00-BACKLOG.md) e o [grafo JSON](M00-DAG.json) preservam
 os complementos ACV-007/008. Esta reconciliação parte do histórico Git e das PRs localizadas.
 A configuração de Issues e Projects pertence à T03. Cada tarefa exige DoR e evidências próprias.
 
+O acompanhamento operacional usa o Project privado Pour-soi nº 3 e os
+[milestones do repositório](https://github.com/jhow-043/pour-soi/milestones).
+A [especificação da T03](../../specs/m00-t03.md) registra a verificação do inventário,
+das proteções e dos templates.
+
 | Marco | Estado e evidência |
 |---|---|
 | Cópias técnicas | Oito ACVs, baseline, parecer transversal, backlog e DAG integrados na [PR #1](https://github.com/jhow-043/pour-soi/pull/1). |
 | Governança | Constituição e [AGENTS.md](../../AGENTS.md) integrados na [PR #2](https://github.com/jhow-043/pour-soi/pull/2). |
 | M00-T01 | Concluída. Estrutura do monorepo, ignore, modelos básicos e [especificação](../../specs/m00-t01.md) integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3), com a [revisão independente dos quatro critérios](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996). |
-| M00-T02 | Em revisão. A [especificação](../../specs/m00-t02.md) vincula os ADRs iniciais e os modelos de qualidade e operação. A T03 reconciliará o estado para concluída após confirmar a integração e seus registros de revisão e aprovação. |
+| M00-T02 | Concluída. [Especificação](../../specs/m00-t02.md), [parecer independente final](https://github.com/jhow-043/pour-soi/pull/4#issuecomment-7634101153) e [integração pelo proprietário na PR #4](https://github.com/jhow-043/pour-soi/pull/4). |
+| M00-T03 | Concluída com a integração da [PR #80](https://github.com/jhow-043/pour-soi/pull/80). [Decisão de encerramento e evidências](../../specs/m00-t03.md#decisão-de-encerramento). |
+| M00-T04 | Concluída. [Registro de homologação](../../specs/m00-t04.md#registro-de-homologação) e [integração na PR #81](https://github.com/jhow-043/pour-soi/pull/81). |
 
 A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
 não contém registros de revisão independente ou de aprovação separada da integração.
+
+A T03 consolidou as [evidências de 21/12/2026](../../specs/m00-t03.md#evidências-de-homologação-em-21122026)
+da VM Debian e do laboratório público. O proprietário aceitou o alcance desses
+ensaios para a homologação. O parecer do papel Linux documenta a integração no
+laboratório. A revisão oficial e a autorização do proprietário identificam o SHA
+da entrega na PR #80.
 
 ## 5. Fronteiras e pendências
 
 Não publicar originais Word, protótipo, imagens, credenciais, backups, topologia real, relatórios sensíveis ou dados culturais privados sem revisão e autorização adequadas. Esta versão é textual; a referência artística original deve permanecer disponível ao proprietário e aos agentes autorizados. Antes da publicação, revisar as cópias e direitos de ativos. Não há promessa de anonimato: o repositório público tem autoria e histórico visíveis.
 
-As versões exatas de dependências, configuração GitHub, contratos de API e demais contratos
-em aberto nos ADRs, infraestrutura definitiva, domínio, custos, destino externo de backup,
-alertas externos e homologação continuam pendentes. Os
+As versões da toolchain inicial constam no [guia de desenvolvimento](DEVELOPMENT.md).
+O versionamento das futuras dependências da aplicação, os contratos de API e demais
+contratos em aberto nos ADRs, a infraestrutura definitiva,
+o domínio, os custos, o destino externo de backup e os alertas externos seguem pendentes. Os
 [modelos de qualidade](../quality/templates/README.md) e os
 [modelos operacionais](../operations/templates/README.md) aguardam evidências de execução
 das tarefas responsáveis. A entrada no M01 depende da homologação do M00 e da tag técnica

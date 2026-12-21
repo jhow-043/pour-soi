@@ -24,11 +24,27 @@ controle de acesso, autorização humana e recuperação demonstrada.
 O registro de entrega deve ligar commit, digests, ambiente, gates e autorização.
 Os controles de branch, CI e CD precisam de demonstração no contexto do projeto.
 
+## Decisão final da M00-T03
+
+O WSL atende ao desenvolvimento. A VM Debian atende aos testes e à homologação,
+com pacote reproduzível e a toolchain e a role `common` da T04. VS Code e ECC
+continuam no fluxo. Sessões e clones distintos sustentam a revisão independente.
+A homologação da T03 aceita os limites documentados dos ensaios de CLI, IDE e
+hipervisor. O isolamento absoluto do IDE fica fora do escopo de homologação.
+
+O proprietário recebe o bundle e o parecer, publica a branch e os registros
+oficiais em sua sessão autenticada no WSL e executa a integração por PR. O
+parecer identifica o revisor e o SHA. A autorização para o mesmo SHA é um
+registro separado. O ruleset da main e os gates de CI/CD permanecem aplicáveis.
+O ensaio em repositório descartável integra as evidências da T03. A T18 responde
+pelas provas de CI para PRs não confiáveis. A T20 responde pelas provas de
+autorização, implantação e recuperação.
+
 ## Pendências contratuais
 
 | Pendência | Tarefa responsável | Condição de resolução |
 |---|---|---|
-| Regra de integração e gates no GitHub | M00-T03 e M00-T18 | Verificar permissões, proteção e fluxo de autorização. Demonstrar aprovação nos gates de uma PR válida e reprovação de uma PR inválida. Comprovar que workflows de PRs não confiáveis executam sem acesso a segredos, inclusive de teste e homologação, e sem usar runners pessoais. |
+| Gates de CI no GitHub | M00-T18 | Demonstrar aprovação nos gates de uma PR válida e reprovação de uma PR inválida. Comprovar que workflows de PRs não confiáveis executam sem acesso a segredos, inclusive de teste e homologação, e sem usar runners pessoais. |
 | Manifesto de release | M00-T19 | Demonstrar release de teste com imagens identificadas por digest. |
 | Implantação e recuperação | M00-T20 | Definir autorização, acesso SSH, janela, concorrência, critérios de rollback e restore. Demonstrar implantação e recuperação em ambiente isolado. |
 | Hospedagem, domínio e TLS definitivos | Tarefa de infraestrutura da F08.1 | Selecionar infraestrutura com autorização e medições. Demonstrar domínio, renovação TLS e exposição autorizada antes da publicação. |
