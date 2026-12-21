@@ -6,6 +6,10 @@ revisão independente e homologação ocorrem na VM Debian. Os resultados são
 registrados na [especificação da T03](../../specs/m00-t03.md). As provas da CI
 permanecem na T18.
 
+A rodada de 21/12/2026 cobriu a VM, a toolchain, as negativas CLI e o squash
+no lab. Para a próxima rodada, siga o
+[procedimento das provas restantes](#procedimento-unificado-das-provas-restantes).
+
 ## Controles na VM e nas sessões reais
 
 | Canal | Controle esperado e prova |
@@ -105,3 +109,72 @@ decide eventual limpeza em separado.
 Registre para cada critério a data, o SHA, o papel, o ambiente, o esperado, o
 observado, o código de saída e as referências sanitizadas. Guarde evidências que
 contenham informações privadas fora do repositório público.
+
+## Procedimento unificado das provas restantes
+
+Use o novo SHA do bundle de evidências em `EXPECTED_SHA`. O script
+`scripts/m00-t03-check-pending.sh` verifica o checkout e só executa leituras.
+Os relatórios aprovados de provisionamento, reaplicação, isolamento local,
+toolchain, importadores, negativas CLI e integração do laboratório continuam
+referenciados na [matriz da T03](../../specs/m00-t03.md#provas-restantes).
+
+### 1. Hipervisor e sessões reais
+
+O proprietário registra a configuração efetiva da VM pelo VirtualBox ou
+hipervisor equivalente. Confira pastas compartilhadas, mídia de transferência,
+área de transferência, arrastar e soltar, dispositivos redirecionados, rede,
+encaminhamentos e acesso a serviços do host. Demonstre os limites com arquivos
+e endpoints fictícios. Registre os controles positivos e negativos e remova
+informações privadas das evidências compartilhadas.
+Quando disponível no host, `VBoxManage showvminfo "<VM>" --machinereadable`
+coleta a configuração em leitura. Registre o estado dos controles e mantenha
+a saída bruta, que pode conter caminhos e endereços, na sessão do proprietário.
+[Integrações do VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/guestadditions.html)
+
+No terminal real de cada papel aberto pelo IDE/ECC, rode o comando no checkout
+do candidato. Reabra a sessão pelo mesmo fluxo e rode novamente.
+
+```bash
+bash scripts/m00-t03-check-pending.sh role EXPECTED_SHA
+```
+
+O script chama a verificação da sessão, lista sinais de integração e conta
+montagens candidatas a compartilhamento. Complemente a saída com a lista de
+extensões, hooks e conectores efetivos. Confira com fixtures que eles alcançam
+o clone do papel e ficam separados da autenticação e dos serviços do proprietário.
+Registre a recusa somente nos canais ainda descobertos pelo IDE/ECC. Interrompa
+se aparecer uma capacidade de escrita autenticada. A PR #2 já integrada serve
+como evidência histórica.
+
+### 2. Conferência autenticada pelo proprietário
+
+No WSL exclusivo, use a cópia conferida do candidato. Um teste SSH
+não interativo confirma a saudação da conta esperada quando a chave está
+disponível e o host já é confiável. Se ficar pendente, confira o fingerprint
+oficial e registre o resultado de `ssh -T git@github.com` na mesma sessão.
+O comando abaixo consulta os campos, visões e estados do Project ainda por
+conferir. Reutilize o inventário e as prévias obtidas em 21/12/2026.
+
+```bash
+bash scripts/m00-t03-check-pending.sh owner EXPECTED_SHA
+```
+
+Confirme o Project privado ligado ao repositório, com 75 itens, os seis campos
+previstos, **Quadro M00** com colunas por Status e filtro M00, **Roadmap**
+agrupado por Milestone e os estados esperados das Issues #53 a #56. Registre
+divergências para o proprietário tratar no fluxo operacional.
+
+No navegador autenticado, confira o seletor e o formulário de Issue do
+repositório real. No laboratório, confira a descrição pré-preenchida de uma
+PR a partir de uma comparação apta a abrir o formulário, sem enviá-la.
+Use os templates correspondentes ao candidato. Os blobs do squash já foram
+conferidos na [especificação](../../specs/m00-t03.md#conferência-pública-por-leitura).
+Registre o resultado e a URL da conferência sem incluir a sessão de navegador.
+
+### 3. Atribuição e revisão independente oficial
+
+Entregue a matriz e o bundle ao revisor independente, que usa clone separado
+no SHA final. O registro do papel revisor do laboratório já fica vinculado à
+especificação. O parecer da PR oficial
+identifica autoria, SHA, evidências e conclusão. O proprietário registra sua
+decisão em separado. Mantenha as pendências abertas até obter as provas.

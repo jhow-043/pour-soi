@@ -114,6 +114,11 @@ das proteções e dos templates.
 A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
 não contém registros de revisão independente ou de aprovação separada da integração.
 
+A T03 consolidou as [evidências de 21/12/2026](../../specs/m00-t03.md#evidências-de-homologação-em-21122026)
+da VM Debian e do laboratório público. O parecer do papel Linux no laboratório
+documenta o ensaio de integração. A homologação da entrega oficial depende
+das provas complementares e de parecer independente sobre o SHA final.
+
 ## 5. Fronteiras e pendências
 
 Não publicar originais Word, protótipo, imagens, credenciais, backups, topologia real, relatórios sensíveis ou dados culturais privados sem revisão e autorização adequadas. Esta versão é textual; a referência artística original deve permanecer disponível ao proprietário e aos agentes autorizados. Antes da publicação, revisar as cópias e direitos de ativos. Não há promessa de anonimato: o repositório público tem autoria e histórico visíveis.
