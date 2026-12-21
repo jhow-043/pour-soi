@@ -1,14 +1,15 @@
 # M00-T03 | Isolamento e homologação da governança GitHub
 
-A [revisão de 18/12/2026](BASELINE.md#governança-github-revisada-em-18122026)
-reserva a conta GitHub à sessão do proprietário no Debian WSL. Implementação,
-revisão independente e homologação ocorrem na VM Debian. Os resultados são
-registrados na [especificação da T03](../../specs/m00-t03.md). As provas da CI
+A [decisão de encerramento](../../specs/m00-t03.md#decisão-de-encerramento)
+usa WSL para desenvolvimento, VM Debian para testes e homologação e reserva a
+conta GitHub ao proprietário. Os procedimentos abaixo preservam a reprodução
+dos ensaios, incluindo o plano original e diagnósticos opcionais. O registro
+dos resultados e das limitações aceitas fica na especificação. As provas da CI
 permanecem na T18.
 
 A rodada de 21/12/2026 cobriu a VM, a toolchain, as negativas CLI e o squash
 no lab. Para a próxima rodada, siga o
-[procedimento das provas restantes](#procedimento-unificado-das-provas-restantes).
+[diagnóstico opcional](#diagnóstico-opcional).
 
 ## Controles na VM e nas sessões reais
 
@@ -95,7 +96,9 @@ um ruleset consultado pela API ou uma fixture que passa cobre somente sua
 respectiva evidência. Preserve os registros do lab até a revisão. O proprietário
 decide eventual limpeza em separado.
 
-## Plano de execução na VM Debian 13 do VirtualBox
+## Plano histórico de execução na VM Debian 13 do VirtualBox
+
+Esta tabela registra a sequência proposta antes da decisão de encerramento.
 
 | Ordem | Responsável e ação | Evidência e condição de avanço |
 |---|---|---|
@@ -104,19 +107,20 @@ decide eventual limpeza em separado.
 | 3 · Conferir o real | Na sessão exclusiva do WSL, o proprietário verifica SSH, `gh`, origem da credencial, SHA e ruleset efetivo da main. Confere Issue #55, inventário, Project e as duas prévias autenticadas. Confere os formulários da branch padrão contra o ACV-006 Anexo D. | CA-01 a CA-04 na sessão administrativa. Registre o resultado e trate divergências de prévia antes de autorizar qualquer lote. |
 | 4 · Ensaiar no lab | Na VM, os dois usuários executam os controles negativos no lab autorizado. No WSL, o proprietário confirma os estados, demonstra a publicação em branch comum e a rejeição do push à main protegida. Os dois templates do candidato são conferidos no lab. | CA-03/04. Registre os motivos das recusas, o SHA da main, a branch de prova e os formulários. Pare diante de uma escrita aceita por um agente. |
 | 5 · Revisar e autorizar | O revisor entrega parecer com SHA, autoria e evidências. O proprietário registra o parecer atribuído e decide separadamente a integração. No lab, testa a rejeição por SHA divergente e o squash autorizado. A entrega oficial da PR #80 requer parecer sobre seu próprio SHA. | CA-05. Confirme ator, cabeça, pai, árvore e diff. |
-| 6 · Registrar | O proprietário avalia a matriz CA-01 a CA-05, a regressão e o parecer da entrega oficial. Após integração autorizada, confere os templates publicados e reconcilia backlog, DAG, Issue e Project conforme as evidências. | Vínculo entre SHA, autoria, evidências e decisão do proprietário. Os critérios sem prova continuam pendentes. |
+| 6 · Registrar | O proprietário avalia a matriz CA-01 a CA-05, a regressão e o parecer da entrega oficial. Após integração autorizada, reconcilia backlog, DAG, Issue e Project conforme as evidências. | Vínculo entre SHA, autoria, evidências e decisão do proprietário. |
 
 Registre para cada critério a data, o SHA, o papel, o ambiente, o esperado, o
 observado, o código de saída e as referências sanitizadas. Guarde evidências que
 contenham informações privadas fora do repositório público.
 
-## Procedimento unificado das provas restantes
+## Diagnóstico opcional
 
-Use o novo SHA do bundle de evidências em `EXPECTED_SHA`. O script
+Para reproduzir uma verificação, use o SHA inspecionado em `EXPECTED_SHA`. O script
 `scripts/m00-t03-check-pending.sh` verifica o checkout e só executa leituras.
 Os relatórios aprovados de provisionamento, reaplicação, isolamento local,
 toolchain, importadores, negativas CLI e integração do laboratório continuam
-referenciados na [matriz da T03](../../specs/m00-t03.md#provas-restantes).
+referenciados na [especificação](../../specs/m00-t03.md#evidências-de-homologação-em-21122026).
+Esses diagnósticos são opcionais no modelo aprovado para a T03.
 
 ### 1. Hipervisor e sessões reais
 
@@ -150,10 +154,10 @@ como evidência histórica.
 
 No WSL exclusivo, use a cópia conferida do candidato. Um teste SSH
 não interativo confirma a saudação da conta esperada quando a chave está
-disponível e o host já é confiável. Se ficar pendente, confira o fingerprint
+disponível e o host já é confiável. Se a autenticação falhar, confira o fingerprint
 oficial e registre o resultado de `ssh -T git@github.com` na mesma sessão.
-O comando abaixo consulta os campos, visões e estados do Project ainda por
-conferir. Reutilize o inventário e as prévias obtidas em 21/12/2026.
+O comando abaixo consulta os campos, visões e estados do Project. Use o
+inventário e as prévias obtidas em 21/12/2026 como referência histórica.
 
 ```bash
 bash scripts/m00-t03-check-pending.sh owner EXPECTED_SHA
@@ -171,10 +175,11 @@ Use os templates correspondentes ao candidato. Os blobs do squash já foram
 conferidos na [especificação](../../specs/m00-t03.md#conferência-pública-por-leitura).
 Registre o resultado e a URL da conferência sem incluir a sessão de navegador.
 
-### 3. Atribuição e revisão independente oficial
+## Revisão e integração oficiais
 
-Entregue a matriz e o bundle ao revisor independente, que usa clone separado
-no SHA final. O registro do papel revisor do laboratório já fica vinculado à
-especificação. O parecer da PR oficial
-identifica autoria, SHA, evidências e conclusão. O proprietário registra sua
-decisão em separado. Mantenha as pendências abertas até obter as provas.
+Entregue a especificação e o bundle ao revisor, em sessão e clone separados
+sobre o SHA final. O parecer oficial identifica autoria, SHA, evidências e
+conclusão. O proprietário registra o parecer atribuído e a autorização em
+separado na PR #80. Após integrar por squash em sua sessão WSL, fecha a Issue
+#55 como concluída e define `Done` no item existente do Project #3. O roteiro
+único acompanha o bundle e o parecer no handoff.

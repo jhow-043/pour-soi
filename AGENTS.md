@@ -34,11 +34,11 @@ em outra sessão, em clone separado, sobre o SHA informado e com os critérios
 originais. O QA procura defeitos. Segurança, integridade e riscos elevados exigem
 revisão especializada. Se não houver revisor, declare o impedimento.
 
-Prepare bundles e evidências na VM Debian. O proprietário usa a única
-conta GitHub em sua sessão exclusiva no Debian WSL e publica branches, Issues,
-Project, PRs e demais registros
-oficiais. Ele publica o parecer indicando revisor, SHA e evidências e registra
-separadamente a autorização de integração. O merge cabe ao proprietário.
+Prepare o bundle da entrega no clone da implementação. A VM Debian atende aos
+testes e à homologação. O proprietário publica branches, Issues, registros no
+Project e PRs com sua conta GitHub, em sua sessão autenticada no WSL. Ele publica
+o parecer com autoria técnica, SHA e evidências e registra separadamente sua
+autorização para integrar. O merge cabe ao proprietário.
 Mudanças após a revisão exigem novo parecer e nova autorização para o SHA resultante.
 
 DoD: requisitos atendidos, implementação completa, testes significativos, verificações técnicas, regressão e segurança aplicáveis, documentação atualizada, revisão independente, evidências verificáveis e aprovação humana. Nenhuma tarefa parcial ou teste não executado conta como concluído. Não invente métricas.
@@ -53,11 +53,11 @@ No handoff e na PR, informe objetivo e referências, estado real, arquivos alter
 
 O orquestrador valida DoR, dependências, WIP e conflitos de escopo; distribui contexto e especializações e consolida evidências. Não altera arquitetura, requisitos ou gates unilateralmente. Revisores usam contexto independente. ECC, skills e hooks serão fixados, configurados e testados no M00; não suponha que estejam instalados. Aprendizados só alteram regras persistentes após aprovação e versionamento.
 
-Preserve VS Code, ECC e leitura pública de documentação, dependências e repositórios
-pelos canais verificados. Implementação e revisão na VM Debian usam contas e clones
-separados, sem acesso a credenciais, helpers, sockets, navegador ou conectores de escrita do
-proprietário. Se o isolamento interferir no desenvolvimento, registre a limitação e
-apresente alternativas. Mudanças de Windows ou WSL exigem autorização específica.
+Use WSL para desenvolvimento com VS Code, ECC e acesso público à documentação,
+às dependências e aos repositórios. Implementação e revisão usam sessões e clones
+separados. Reserve as credenciais e os canais autenticados do proprietário para
+suas operações. A revisão independente independe de isolamento absoluto do IDE.
+Mudanças de Windows ou WSL exigem autorização específica.
 Siga os [procedimentos da M00-T03](docs/engineering/M00-T03-ENSAIOS.md).
 
 Referências: [ACV-005 e ACV-006 via baseline](docs/engineering/BASELINE.md),

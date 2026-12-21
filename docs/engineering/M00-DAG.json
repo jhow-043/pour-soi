@@ -36,8 +36,8 @@
         "M00-T02"
       ],
       "classification": "P1 C2/R3",
-      "acceptance": "Inventário, templates, VM Debian reproduzível e isolada do WSL administrativo, proteção da main e integração do proprietário demonstrados conforme T03-CA-01–05.",
-      "status": "in_review",
+      "acceptance": "Inventário e templates conferidos no escopo registrado, WSL para desenvolvimento, VM Debian reproduzível para testes e homologação, proteção da main e integração pelo proprietário com parecer independente sobre o SHA, conforme T03-CA-01–05.",
+      "status": "completed",
       "supplements": []
     },
     {

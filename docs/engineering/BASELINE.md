@@ -2,7 +2,7 @@
 
 **Consolidação original:** 09/12/2026, após aprovação dos tratamentos RT-01 a RT-18.
 **Reconciliação documental:** 11/12/2026, na M00-T02.
-**Atualização de governança:** revisão aprovada pelo proprietário em 18/12/2026, na M00-T03.
+**Atualização de governança:** decisão final do proprietário na M00-T03.
 **Escopo:** v1.0 do produto. **Autoridade:** proprietário.
 A baseline técnica `foundation-v1.0.0` depende da homologação do M00.
 
@@ -55,19 +55,19 @@ Os tratamentos acima foram aprovados na conversa de 09/12/2026. O parecer origin
 Os ADRs iniciais registram decisões de origem e indicam onde os detalhes em aberto serão
 definidos e validados.
 
-### Governança GitHub revisada em 18/12/2026
+### Governança GitHub aprovada no encerramento da M00-T03
 
-A RT-09 opera com uma única conta pessoal GitHub. O proprietário concentra as
-operações autenticadas em sua sessão exclusiva no Debian WSL. Implementador e revisor
-atuam na VM Debian com usuários, sessões e clones independentes, usando canais públicos
-e o handoff de artefatos conferidos. O proprietário publica branches e registros oficiais, incluindo o
-parecer com autoria técnica e SHA, e autoriza e executa o merge separadamente.
-A revisão independente e as proteções já vigentes da main são obrigatórias.
+A RT-09 opera com uma única conta pessoal GitHub. O proprietário publica e integra
+em sua sessão autenticada no WSL e registra separadamente o parecer, com autoria
+técnica e SHA, e a autorização para o mesmo candidato. Implementador e revisor usam
+sessões e clones independentes. As proteções da main permanecem obrigatórias.
 
-A RT-07 distingue o Debian WSL administrativo da VM Debian de implementação, revisão
-independente e homologação. A VM deve ser reproduzível em outro computador a partir de
-um Debian limpo e do pacote da T03. Preservar VS Code, ECC e acesso público por canais
-que comprovem a separação. Mudanças de configuração do host exigem autorização específica.
+Na preparação local prevista na RT-07, o WSL atende ao desenvolvimento e a VM
+Debian atende aos testes e à homologação. A reprodução da VM está documentada no
+[procedimento da T03](M00-T03-VM.md). VS Code, ECC e acesso público continuam
+disponíveis. O isolamento absoluto do IDE fica fora dos requisitos de encerramento
+da T03, conforme a [decisão e as evidências registradas](../../specs/m00-t03.md).
+Mudanças de configuração do host exigem autorização específica.
 
 | Fontes históricas | Aplicação da decisão |
 |---|---|
@@ -109,23 +109,25 @@ das proteções e dos templates.
 | Governança | Constituição e [AGENTS.md](../../AGENTS.md) integrados na [PR #2](https://github.com/jhow-043/pour-soi/pull/2). |
 | M00-T01 | Concluída. Estrutura do monorepo, ignore, modelos básicos e [especificação](../../specs/m00-t01.md) integrados na [PR #3](https://github.com/jhow-043/pour-soi/pull/3), com a [revisão independente dos quatro critérios](https://github.com/jhow-043/pour-soi/pull/3#pullrequestreview-6302648996). |
 | M00-T02 | Concluída. [Especificação](../../specs/m00-t02.md), [parecer independente final](https://github.com/jhow-043/pour-soi/pull/4#issuecomment-7634101153) e [integração pelo proprietário na PR #4](https://github.com/jhow-043/pour-soi/pull/4). |
+| M00-T03 | Concluída com a integração da [PR #80](https://github.com/jhow-043/pour-soi/pull/80). [Decisão de encerramento e evidências](../../specs/m00-t03.md#decisão-de-encerramento). |
 | M00-T04 | Concluída. [Registro de homologação](../../specs/m00-t04.md#registro-de-homologação) e [integração na PR #81](https://github.com/jhow-043/pour-soi/pull/81). |
 
 A consulta às PRs #1 e #2 confirmou a integração. O histórico consultado dessas PRs
 não contém registros de revisão independente ou de aprovação separada da integração.
 
 A T03 consolidou as [evidências de 21/12/2026](../../specs/m00-t03.md#evidências-de-homologação-em-21122026)
-da VM Debian e do laboratório público. O parecer do papel Linux no laboratório
-documenta o ensaio de integração. A homologação da entrega oficial depende
-das provas complementares e de parecer independente sobre o SHA final.
+da VM Debian e do laboratório público. O proprietário aceitou o alcance desses
+ensaios para a homologação. O parecer do papel Linux documenta a integração no
+laboratório. A revisão oficial e a autorização do proprietário identificam o SHA
+da entrega na PR #80.
 
 ## 5. Fronteiras e pendências
 
 Não publicar originais Word, protótipo, imagens, credenciais, backups, topologia real, relatórios sensíveis ou dados culturais privados sem revisão e autorização adequadas. Esta versão é textual; a referência artística original deve permanecer disponível ao proprietário e aos agentes autorizados. Antes da publicação, revisar as cópias e direitos de ativos. Não há promessa de anonimato: o repositório público tem autoria e histórico visíveis.
 
 As versões da toolchain inicial constam no [guia de desenvolvimento](DEVELOPMENT.md).
-A homologação da governança GitHub, o versionamento das futuras dependências da aplicação,
-os contratos de API e demais contratos em aberto nos ADRs, a infraestrutura definitiva,
+O versionamento das futuras dependências da aplicação, os contratos de API e demais
+contratos em aberto nos ADRs, a infraestrutura definitiva,
 o domínio, os custos, o destino externo de backup e os alertas externos seguem pendentes. Os
 [modelos de qualidade](../quality/templates/README.md) e os
 [modelos operacionais](../operations/templates/README.md) aguardam evidências de execução

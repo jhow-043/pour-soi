@@ -34,17 +34,16 @@ Versionar ACV, constituição, AGENTS e ADRs iniciais. Docs/Architect.
 
 Configurar Projects, Issues, milestones e proteções. DevOps.
 
-**Estado:** Em homologação. Ensaios de VM e laboratório registrados em 21/12/2026.
-Provas complementares e revisão oficial pendentes. **Classe:** P1 C2/R3.
+**Estado:** Concluída com a integração da PR #80. **Classe:** P1 C2/R3.
 **Dependências:** M00-T01, M00-T02.
 
-**Aceitação mínima:** Inventário, templates, VM Debian reproduzível e isolada do WSL administrativo,
-proteção da main e integração do proprietário demonstrados conforme T03-CA-01–05.
+**Aceitação mínima:** Inventário e templates conferidos no escopo registrado, WSL para
+desenvolvimento, VM Debian reproduzível para testes e homologação, proteção da main e
+integração pelo proprietário com parecer independente sobre o SHA, conforme T03-CA-01–05.
 
 [Especificação da T03](../../specs/m00-t03.md) ·
-[Provas restantes](M00-T03-ENSAIOS.md#procedimento-unificado-das-provas-restantes) ·
 [Configuração Git e GitHub](GITHUB-SETUP.md) ·
-[Parecer da revisão da T03](https://github.com/jhow-043/pour-soi/pull/80#pullrequestreview-6336686969) ·
+[PR #80, revisão e integração](https://github.com/jhow-043/pour-soi/pull/80) ·
 [Acompanhamento da T03](https://github.com/jhow-043/pour-soi/issues/55).
 
 ## M00-T04 | F00.2

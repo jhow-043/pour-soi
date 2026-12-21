@@ -1,8 +1,9 @@
 # Configuração do Git e GitHub
 
-A [decisão de governança](BASELINE.md#governança-github-revisada-em-18122026)
-reserva as operações autenticadas do GitHub ao proprietário no Debian WSL.
-A VM Debian atende à implementação, revisão independente e homologação.
+A [decisão de governança](BASELINE.md#governança-github-aprovada-no-encerramento-da-m00-t03)
+usa WSL para desenvolvimento e reserva a publicação e a integração no GitHub
+à sessão autenticada do proprietário nesse ambiente. A VM Debian atende aos
+testes e à homologação.
 Consulte o [guia de preparação da VM](M00-T03-VM.md) e o
 [procedimento de ensaios](M00-T03-ENSAIOS.md).
 
@@ -40,20 +41,19 @@ gh api 'repos/jhow-043/pour-soi/branches/main/protection'
 Registre o SHA da main, o ruleset e as regras efetivas. Registre também a presença
 da proteção clássica ou seu código HTTP.
 
-## Implementação e revisão na VM Debian
+## Implementação e revisão
 
-Cada papel usa sua conta Linux, sessão e clone, com autoria Git local e evidências
-próprias. Worktrees permanecem no clone do respectivo papel. O revisor recebe o SHA,
-os critérios e as evidências para conferência independente.
+Cada papel usa sua própria sessão e seu próprio clone, com autoria Git local e
+evidências próprias. Worktrees permanecem no clone do respectivo papel. O revisor
+recebe o SHA, os critérios e as evidências para conferência independente.
 
-Use canais verificados de leitura pública e downloads. Extensões, VS Code, ECC,
-serviços, proxies e conectores devem respeitar o limite entre VM e sessão
-administrativa. A fixação do ECC e de seus hooks permanece na T24. A autenticação
-do GitHub é exclusiva do proprietário.
+Use canais de leitura pública e downloads. Preserve VS Code e ECC no WSL
+e mantenha a autenticação e os conectores de escrita do proprietário sob sua
+custódia. A fixação do ECC e de seus hooks permanece na T24.
 
 ## Transferência de bundle e parecer
 
-1. Na VM, o implementador prepara o bundle e o handoff com a tarefa, PR, base,
+1. No clone de desenvolvimento, o implementador prepara o bundle e o handoff com a tarefa, PR, base,
    SHA de destino, ref, hashes SHA-256 e resultados. O revisor entrega um parecer
    Markdown com autoria técnica, data, SHA, conclusão e evidências.
 2. O proprietário recebe apenas os arquivos regulares identificados por um canal
@@ -65,7 +65,7 @@ do GitHub é exclusiva do proprietário.
    branch remota exige nova conferência.
 
 ```bash
-# VM, na branch do implementador.
+# Clone de desenvolvimento, na branch do implementador.
 git bundle create entrega-t03.bundle refs/heads/chore/m00-t03
 git bundle verify entrega-t03.bundle
 sha256sum entrega-t03.bundle
@@ -100,6 +100,9 @@ Depois das conferências e havendo autorização para publicar, o proprietário 
 usar `git push origin "$candidate:$ref"` para avançar a branch existente. Na PR,
 registra separadamente o parecer atribuído ao revisor e a autorização de integração.
 Um novo SHA exige nova revisão e autorização.
+
+Para a PR #80, use o roteiro único do handoff, que reúne a publicação, a
+integração vinculada ao SHA e a reconciliação da Issue #55 e do Project #3.
 
 ## Issues, milestones e Project
 
